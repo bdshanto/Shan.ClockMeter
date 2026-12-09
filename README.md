@@ -1,0 +1,86 @@
+# Desktop Clock
+
+A lightweight, always-on-top digital clock for Windows, built with C# and WPF.
+
+![Desktop Clock screenshot](docs/screenshot.png)
+
+*The clock while unlocked; the outline disappears once it is locked.*
+
+- **Always on top** of other windows, with no taskbar button and no focus stealing
+- **Drop shadow** text on a transparent background, readable on any wallpaper
+- **Movable and resizable** while unlocked; **click-through** when locked
+- **Customizable**: 12/24-hour, seconds, date, size, color, opacity
+- **Remembers** its position, size and settings
+- **Start with Windows** option
+
+## Requirements
+
+- Windows 10 or 11
+- [.NET SDK](https://dotnet.microsoft.com/download) matching the target framework in `DesktopClock.csproj` (currently `net11.0-windows`)
+
+## Run
+
+```powershell
+git clone https://github.com/bdshanto/shan-desktop-clock.git
+cd shan-desktop-clock
+dotnet run
+```
+
+## Build a standalone executable
+
+```powershell
+dotnet publish -c Release -r win-x64 --self-contained false
+```
+
+The output is in `bin\Release\<framework>\win-x64\publish\`.
+
+Or use the bundled helpers, which produce a self-contained single-file exe in `publish\win-x64\`:
+
+```powershell
+.\publish.ps1                       # exe + zip in .\publish (add -FrameworkDependent for a small build)
+dotnet publish -p:PublishProfile=win-x64
+```
+
+In Visual Studio, use *Build > Publish* and pick the `win-x64` profile.
+
+## Usage
+
+| Action | How |
+| --- | --- |
+| Move | Drag the clock (unlocked) |
+| Resize | Drag the bottom-right grip, or scroll the mouse wheel over the clock (unlocked) |
+| Open settings | Right-click the clock (unlocked) or the tray icon (always) |
+| Lock / unlock | Tray menu → *Lock position* / *Unlock position* |
+| Exit | Tray menu → *Exit* |
+
+When locked, mouse clicks pass through the clock to the window beneath it, so use the tray icon to unlock.
+
+Settings are stored in `%AppData%\DesktopClock\settings.json`.
+
+## Project layout
+
+| File | Purpose |
+| --- | --- |
+| `App.xaml.cs` | Startup, single-instance guard |
+| `MainWindow.xaml(.cs)` | Clock window, dragging, resizing, rendering |
+| `TrayIcon.cs` | Tray icon and settings menu |
+| `Settings.cs` | Load/save JSON settings |
+| `NativeMethods.cs` | Win32 calls for click-through and topmost |
+| `Autostart.cs` | Start-with-Windows registry entry |
+
+## CI/CD
+
+GitHub Actions builds every push and pull request to `main` (`.github/workflows/ci.yml`). Pushing a version tag publishes a self-contained single-file Windows build and attaches it to a GitHub Release (`.github/workflows/release.yml`):
+
+```powershell
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). To report a vulnerability, see [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE)
