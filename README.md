@@ -44,6 +44,23 @@ dotnet publish -p:PublishProfile=win-x64
 
 In Visual Studio, use *Build > Publish* and pick the `win-x64` profile.
 
+## Installer
+
+Releases include `shan-desktop-clock-setup-<version>.exe`, a setup wizard that:
+
+- shows the MIT License and asks you to accept it
+- installs per user by default (no admin prompt), or for all users if you choose
+- adds a Start menu entry, with optional desktop shortcut and start-with-Windows
+- registers the app in **Settings > Apps > Installed apps** (Programs and Features) with an **Uninstall** button; uninstalling removes the files and shortcuts and offers to delete your settings
+
+To build it yourself (requires [Inno Setup 6](https://jrsoftware.org/isinfo.php): `winget install JRSoftware.InnoSetup`):
+
+```powershell
+.\build-installer.ps1 -Version 1.0.1      # output: publish\installer\shan-desktop-clock-setup-1.0.1.exe
+```
+
+The installer script is [installer/DesktopClock.iss](installer/DesktopClock.iss). Silent install and uninstall work for scripting: `setup.exe /VERYSILENT /CURRENTUSER`, then `unins000.exe /VERYSILENT` from the install folder.
+
 ## Usage
 
 | Action | How |
