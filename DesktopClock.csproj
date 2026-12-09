@@ -8,6 +8,10 @@
     <Nullable>enable</Nullable>
     <AssemblyName>DesktopClock</AssemblyName>
     <RootNamespace>DesktopClock</RootNamespace>
+    <!-- Lower idle footprint: no background GC thread, no profile-guided tiering overhead -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>false</TieredPGO>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="LICENSE" LogicalName="LICENSE.txt" />

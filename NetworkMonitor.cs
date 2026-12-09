@@ -7,13 +7,22 @@ using System.Windows.Threading;
 namespace DesktopClock
 {
     // Samples network adapter counters once a second, publishes current speed and records daily totals.
+    // The adapter list is cached (rebuilt only when Windows reports a network change), so a normal tick
+    // just reads a few counters and allocates almost nothing.
     public sealed class NetworkMonitor : IDisposable
     {
         private readonly Settings _s;
         private readonly UsageStore _usage;
         private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
         private readonly Stopwatch _clock = Stopwatch.StartNew();
+
+        private readonly List<(string Id, NetworkInterface Ni)> _ifaces = new();
+        private volatile bool _ifacesDirty = true;
+        private TimeSpan _ifacesAt;
+
+        // Two buffers that swap each tick, so no dictionary is allocated per sample.
         private Dictionary<string, (long rx, long tx)> _last = new();
+        private Dictionary<string, (long rx, long tx)> _cur = new();
         private TimeSpan _lastAt;
         private int _ticksSinceSave;
 
@@ -27,14 +36,33 @@ namespace DesktopClock
         {
             _s = settings; _usage = usage;
             _timer.Tick += (_, _) => Tick();
+            NetworkChange.NetworkAddressChanged += OnNetworkChanged;
+            NetworkChange.NetworkAvailabilityChanged += OnNetworkChanged;
         }
 
-        public void Start() { Snapshot(); _timer.Start(); }
+        private void OnNetworkChanged(object? sender, EventArgs e) => _ifacesDirty = true;
 
-        public void Dispose() { _timer.Stop(); _usage.Save(); }
+        public void Start() { Snapshot(); ArmTimer(); _timer.Start(); }
+
+        // Fire on the next whole second, just like the clock, so the time and the speed readout change
+        // in the same repaint instead of causing two repaints per second.
+        private void ArmTimer()
+        {
+            long ticks = DateTime.Now.Ticks % TimeSpan.TicksPerSecond;
+            double ms = (TimeSpan.TicksPerSecond - ticks) / (double)TimeSpan.TicksPerMillisecond + 5;
+            _timer.Interval = TimeSpan.FromMilliseconds(Math.Max(20, ms));
+        }
+
+        public void Dispose()
+        {
+            _timer.Stop();
+            NetworkChange.NetworkAddressChanged -= OnNetworkChanged;
+            NetworkChange.NetworkAvailabilityChanged -= OnNetworkChanged;
+            _usage.Save();
+        }
 
         // Forget the previous counters, e.g. after the user picks another adapter.
-        public void ResetBaseline() { _last = Read(); _lastAt = _clock.Elapsed; }
+        public void ResetBaseline() { _ifacesDirty = true; Snapshot(); }
 
         public static List<(string Id, string Name)> Adapters()
         {
@@ -59,10 +87,10 @@ namespace DesktopClock
                 || d.Contains("Loopback", StringComparison.OrdinalIgnoreCase);
         }
 
-        // Current byte counters for the selected adapter, or all physical adapters that are up.
-        private Dictionary<string, (long rx, long tx)> Read()
+        // Rebuild the list of adapters to watch: the selected one, or all physical adapters that are up.
+        private void RefreshInterfaces()
         {
-            var result = new Dictionary<string, (long, long)>();
+            _ifaces.Clear();
             bool all = string.IsNullOrEmpty(_s.NetworkAdapterId);
             foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
             {
@@ -76,32 +104,53 @@ namespace DesktopClock
                         if (IsVirtual(ni)) continue;
                     }
                     else if (ni.Id != _s.NetworkAdapterId) continue;
-
-                    var st = ni.GetIPStatistics();
-                    result[ni.Id] = (st.BytesReceived, st.BytesSent);
+                    _ifaces.Add((ni.Id, ni));
                 }
                 catch { /* adapter disappeared while reading */ }
             }
-            return result;
+            _ifacesDirty = false;
+            _ifacesAt = _clock.Elapsed;
         }
 
-        private void Snapshot() { _last = Read(); _lastAt = _clock.Elapsed; }
+        // Current byte counters of the watched adapters, written into 'into'.
+        private void Read(Dictionary<string, (long rx, long tx)> into)
+        {
+            into.Clear();
+            // Rebuild on a network change, and as a safety net once a minute.
+            if (_ifacesDirty || (_clock.Elapsed - _ifacesAt).TotalSeconds > 60) RefreshInterfaces();
+            foreach (var (id, ni) in _ifaces)
+            {
+                try
+                {
+                    var st = ni.GetIPStatistics();
+                    into[id] = (st.BytesReceived, st.BytesSent);
+                }
+                catch { _ifacesDirty = true; }   // adapter went away; rebuild next tick
+            }
+        }
+
+        private void Snapshot()
+        {
+            Read(_last);
+            _lastAt = _clock.Elapsed;
+        }
 
         private void Tick()
         {
-            var now = Read();
+            Read(_cur);
             var at = _clock.Elapsed;
             double seconds = Math.Max(0.001, (at - _lastAt).TotalSeconds);
 
             long down = 0, up = 0;
-            foreach (var (id, cur) in now)
+            foreach (var (id, cur) in _cur)
             {
                 // A new adapter or a reset counter contributes nothing for this sample.
                 if (!_last.TryGetValue(id, out var prev)) continue;
                 if (cur.rx >= prev.rx) down += cur.rx - prev.rx;
                 if (cur.tx >= prev.tx) up += cur.tx - prev.tx;
             }
-            _last = now; _lastAt = at;
+            (_last, _cur) = (_cur, _last);
+            _lastAt = at;
 
             DownBytesPerSec = down / seconds;
             UpBytesPerSec = up / seconds;
@@ -110,10 +159,12 @@ namespace DesktopClock
 
             if (++_ticksSinceSave >= 30) { _ticksSinceSave = 0; _usage.Save(); }
             Updated?.Invoke();
+            ArmTimer();
         }
 
         private void CheckLimits()
         {
+            if (_s.DailyLimitGb <= 0 && _s.MonthlyLimitGb <= 0) return;   // nothing to check: skip the work
             var now = DateTime.Now;
             Check(_s.DailyLimitGb, _usage.Day(now).Total, "d" + now.ToString("yyyyMMdd"), "daily");
             Check(_s.MonthlyLimitGb, _usage.ThisMonth(now).Total, "m" + now.ToString("yyyyMM"), "monthly");

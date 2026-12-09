@@ -4,6 +4,11 @@
         Title="Desktop Clock" WindowStyle="None" AllowsTransparency="True"
         Background="Transparent" Topmost="True" ShowInTaskbar="False"
         ResizeMode="CanResizeWithGrip" Width="300" Height="110" MinWidth="120" MinHeight="40">
+    <Window.Resources>
+        <!-- One shared, frozen shadow instead of one per text block -->
+        <DropShadowEffect x:Key="TextShadow" Color="Black" ShadowDepth="2" Direction="315" BlurRadius="5" Opacity="0.9"/>
+        <DropShadowEffect x:Key="TimeShadow" Color="Black" ShadowDepth="3" Direction="315" BlurRadius="8" Opacity="0.9"/>
+    </Window.Resources>
     <Border x:Name="Frame" Padding="0" CornerRadius="8" BorderThickness="1" BorderBrush="Transparent"
             Background="#01000000">
         <Grid>
@@ -17,24 +22,29 @@
 
             <Viewbox x:Name="ClockView" Stretch="Uniform" Margin="14,6">
                 <StackPanel>
-                    <TextBlock x:Name="TimeText" FontFamily="Consolas" FontSize="48" FontWeight="Bold" HorizontalAlignment="Center">
-                        <TextBlock.Effect>
-                            <DropShadowEffect Color="Black" ShadowDepth="3" Direction="315" BlurRadius="8" Opacity="0.9"/>
-                        </TextBlock.Effect>
+                    <TextBlock x:Name="TimeText" FontFamily="Consolas" FontSize="48" FontWeight="Bold"
+                               HorizontalAlignment="Center" Effect="{StaticResource TimeShadow}"/>
+
+                    <!-- Date row. With "beside the date" placement, download sits on the left and upload on the right. -->
+                    <Grid x:Name="InfoRow">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="DownSide" Grid.Column="0" FontFamily="Segoe UI" FontSize="14" Foreground="#00E5FF"
+                                   HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,12,0" Effect="{StaticResource TextShadow}"/>
+                        <TextBlock x:Name="DateText" Grid.Column="1" FontFamily="Segoe UI" FontSize="16"
+                                   HorizontalAlignment="Center" Effect="{StaticResource TextShadow}"/>
+                        <TextBlock x:Name="UpSide" Grid.Column="2" FontFamily="Segoe UI" FontSize="14" Foreground="#FF9800"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0,0,0" Effect="{StaticResource TextShadow}"/>
+                    </Grid>
+
+                    <!-- "Below the date" placement: both labels centered on their own line -->
+                    <TextBlock x:Name="NetText" FontFamily="Segoe UI" FontSize="16" HorizontalAlignment="Center"
+                               Margin="0,6,0,0" Effect="{StaticResource TextShadow}">
+                        <Run x:Name="DownRun" Foreground="#00E5FF"/><Run Text="    "/><Run x:Name="UpRun" Foreground="#FF9800"/>
                     </TextBlock>
-                    <TextBlock x:Name="DateText" FontFamily="Segoe UI" FontSize="16" HorizontalAlignment="Center">
-                        <TextBlock.Effect>
-                            <DropShadowEffect Color="Black" ShadowDepth="2" Direction="315" BlurRadius="5" Opacity="0.9"/>
-                        </TextBlock.Effect>
-                    </TextBlock>
-                    <StackPanel x:Name="NetPanel" Margin="0,6,0,0">
-                        <TextBlock x:Name="NetText" FontFamily="Segoe UI" FontSize="16" HorizontalAlignment="Center">
-                            <TextBlock.Effect>
-                                <DropShadowEffect Color="Black" ShadowDepth="2" Direction="315" BlurRadius="5" Opacity="0.9"/>
-                            </TextBlock.Effect>
-                            <Run x:Name="DownRun" Foreground="#00E5FF"/><Run Text="    "/><Run x:Name="UpRun" Foreground="#FF9800"/>
-                        </TextBlock>
-                    </StackPanel>
                 </StackPanel>
             </Viewbox>
         </Grid>

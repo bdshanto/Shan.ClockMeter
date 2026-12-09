@@ -47,6 +47,11 @@ namespace DesktopClock
             _tray = new TrayIcon(settings, window, _net, _usage);
             window.Show();
             _net.Start();
+
+            // Startup leaves a lot of one-time memory behind. Hand it back shortly after launch, then now and then.
+            var trim = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(8) };
+            trim.Tick += (_, _) => { NativeMethods.TrimMemory(); trim.Interval = TimeSpan.FromMinutes(10); };
+            trim.Start();
         }
 
         protected override void OnExit(ExitEventArgs e)

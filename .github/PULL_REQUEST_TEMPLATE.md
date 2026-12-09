@@ -11,4 +11,5 @@
 - [ ] `dotnet build` passes with no errors or warnings
 - [ ] Tested manually (always-on-top, drag, lock/click-through, resize, settings persist)
 - [ ] Screenshots attached for visual changes
-- [ ] Documentation updated if needed
+- [ ] Documentation (README, screenshots) updated if needed
+- [ ] No noticeable CPU or memory regression (the clock should stay around 1-2% of one core)
