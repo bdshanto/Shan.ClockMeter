@@ -78,7 +78,13 @@ Type: files; Name: "{autodesktop}\Desktop Clock.lnk"
 Type: files; Name: "{autoprograms}\Desktop Clock.lnk"
 
 [Code]
+const
+  // Microsoft's permanent link to the latest .NET 10 Desktop Runtime (x64) installer.
+  RuntimeUrl = 'https://aka.ms/dotnet/10.0/windowsdesktop-runtime-win-x64.exe';
+  RuntimeFile = 'windowsdesktop-runtime-win-x64.exe';
+
 var
+  DownloadPage: TDownloadWizardPage;
   OptionsPage: TWizardPage;
   DesktopIconBox, StartupBox, LaunchBox: TNewCheckBox;
 
@@ -86,6 +92,7 @@ procedure InitializeWizard;
 var
   Heading: TNewStaticText;
 begin
+  DownloadPage := CreateDownloadPage(SetupMessage(msgWizardPreparing), SetupMessage(msgPreparingDesc), nil);
   OptionsPage := CreateCustomPage(wpSelectDir, 'Additional Tasks', 'Which additional tasks should be performed?');
 
   Heading := TNewStaticText.Create(OptionsPage);
@@ -133,6 +140,62 @@ begin
       LaunchBox.Height := ScaleY(22);
     end;
   end;
+end;
+
+// True when any .NET 10 Desktop Runtime (x64) is installed.
+function DesktopRuntimeInstalled: Boolean;
+var
+  Names: TArrayOfString;
+  I: Integer;
+  Found: TFindRec;
+begin
+  Result := False;
+  // Installed through the runtime installer: listed in the registry.
+  // Installed another way (SDK, zip): present as a folder under Program Files\dotnet.
+  if FindFirst(ExpandConstant('{commonpf64}\dotnet\shared\Microsoft.WindowsDesktop.App\10.*'), Found) then
+  begin
+    FindClose(Found);
+    Result := True;
+    Exit;
+  end;
+  if RegGetValueNames(HKLM64, 'SOFTWARE\dotnet\Setup\InstalledVersions\x64\sharedfx\Microsoft.WindowsDesktop.App', Names) then
+    for I := 0 to GetArrayLength(Names) - 1 do
+      if Copy(Names[I], 1, 3) = '10.' then
+      begin
+        Result := True;
+        Exit;
+      end;
+end;
+
+// The app is small because it uses the shared .NET runtime. If the runtime is missing, download
+// Microsoft's installer for it and run it (Windows asks for administrator permission once).
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  ResultCode: Integer;
+begin
+  Result := '';
+  if DesktopRuntimeInstalled then Exit;
+
+  DownloadPage.Clear;
+  DownloadPage.Add(RuntimeUrl, RuntimeFile, '');
+  DownloadPage.Show;
+  try
+    try
+      DownloadPage.Download;
+    except
+      Result := 'Setup needs the .NET 10 Desktop Runtime but could not download it: ' + GetExceptionMessage + #13#10#13#10 +
+                'Install it from https://dotnet.microsoft.com/download/dotnet/10.0 and run Setup again.';
+      Exit;
+    end;
+  finally
+    DownloadPage.Hide;
+  end;
+
+  if not ShellExec('runas', ExpandConstant('{tmp}\' + RuntimeFile), '/install /quiet /norestart', '',
+                   SW_SHOWNORMAL, ewWaitUntilTerminated, ResultCode) then
+    Result := 'Setup could not start the .NET 10 Desktop Runtime installer. Install it from https://dotnet.microsoft.com/download/dotnet/10.0 and run Setup again.'
+  else if (ResultCode <> 0) and (ResultCode <> 1638) and (ResultCode <> 3010) then
+    Result := 'The .NET 10 Desktop Runtime installer failed (code ' + IntToStr(ResultCode) + '). Install it from https://dotnet.microsoft.com/download/dotnet/10.0 and run Setup again.';
 end;
 
 function WantDesktopIcon: Boolean;
