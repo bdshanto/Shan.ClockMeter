@@ -16,7 +16,7 @@ A lightweight, always-on-top digital clock for Windows, built with C# and WPF.
 ## Requirements
 
 - Windows 10 or 11
-- [.NET SDK](https://dotnet.microsoft.com/download) matching the target framework in `DesktopClock.csproj` (currently `net11.0-windows`)
+- [.NET SDK](https://dotnet.microsoft.com/download) matching the target framework in `DesktopClock.csproj` (currently `net10.0-windows`)
 
 ## Run
 
