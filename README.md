@@ -14,6 +14,7 @@ A lightweight, always-on-top digital clock for Windows, built with C# and WPF.
 - **Start with Windows**, on by default (turn it off from the tray menu)
 - **Desktop and Start menu shortcuts** you can add or remove from the tray menu
 - **Network meter**: live download and upload speed with a graph, daily/weekly/monthly usage reports, and data-limit alerts; speed labels, graph and date can each be switched on or off
+- **About page**: tray menu > *About...* shows the version, the developer and project links
 - **Light on resources**: about 1-2% of one CPU core and roughly 55-80 MB of memory in typical use (see [Performance](#performance))
 
 ## Requirements
@@ -149,6 +150,7 @@ Settings are stored in `%AppData%\DesktopClock\settings.json`.
 | `NetworkMonitor.cs` | Samples adapter counters, speed, usage and limit alerts |
 | `UsageStore.cs`, `UsageWindow.xaml(.cs)` | Daily usage totals and the usage report window |
 | `NetFormat.cs` | Formats speeds and byte totals |
+| `AboutInfo.cs`, `AboutWindow.xaml(.cs)` | Version, developer credits and the About window |
 | `assets/app.ico` | App icon (exe, shortcuts, tray); regenerate it and the installer images with `scripts/generate-icons.ps1` |
 | `installer/` | Inno Setup script and wizard images |
 | `Autostart.cs` | Start-with-Windows registry entry |

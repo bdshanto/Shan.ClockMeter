@@ -13,6 +13,7 @@ namespace DesktopClock
         private readonly NotifyIcon _icon;
         private readonly ContextMenuStrip _menu = new();
         private UsageWindow? _usageWindow;
+        private AboutWindow? _aboutWindow;
 
         public TrayIcon(Settings s, MainWindow w, NetworkMonitor net, UsageStore usage)
         {
@@ -32,6 +33,14 @@ namespace DesktopClock
             _icon.MouseMove += (_, _) =>
                 _icon.Text = $"Down {NetFormat.Speed(_net.DownBytesPerSec, _s.SpeedInBits)}  Up {NetFormat.Speed(_net.UpBytesPerSec, _s.SpeedInBits)}";
             _net.Alert += (title, text) => _icon.ShowBalloonTip(8000, title, text, ToolTipIcon.Warning);
+        }
+
+        private void ShowAbout()
+        {
+            if (_aboutWindow != null) { _aboutWindow.Activate(); return; }
+            _aboutWindow = new AboutWindow();
+            _aboutWindow.Closed += (_, _) => _aboutWindow = null;
+            _aboutWindow.Show();
         }
 
         private void ShowUsage()
@@ -198,6 +207,8 @@ namespace DesktopClock
             _menu.Items.Add(Item("Desktop shortcut", () => ToggleShortcut(ShortcutLocation.Desktop), Shortcuts.Exists(ShortcutLocation.Desktop)));
             _menu.Items.Add(Item("Start menu shortcut", () => ToggleShortcut(ShortcutLocation.StartMenu), Shortcuts.Exists(ShortcutLocation.StartMenu)));
             _menu.Items.Add(Item("Start with Windows", () => Autostart.Set(!Autostart.IsEnabled()), Autostart.IsEnabled()));
+            _menu.Items.Add(new ToolStripSeparator());
+            _menu.Items.Add(Item("About...", ShowAbout));
             _menu.Items.Add(Item("Exit", () => { _s.Save(); System.Windows.Application.Current.Shutdown(); }));
         }
 
