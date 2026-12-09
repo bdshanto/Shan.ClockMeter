@@ -47,7 +47,8 @@ jobs:
       - name: Package
         shell: pwsh
         run: |
-          $name = "shan-desktop-clock-${{ github.ref_name }}-win-x64.zip"
+          $ref = "${{ github.ref_name }}" -replace '[^A-Za-z0-9._-]', '-'
+          $name = "shan-desktop-clock-$ref-win-x64.zip"
           Compress-Archive -Path publish\DesktopClock.exe -DestinationPath $name
           "ASSET=$name" | Out-File -FilePath $env:GITHUB_ENV -Append
 
