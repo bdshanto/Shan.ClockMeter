@@ -31,6 +31,24 @@ jobs:
           -p:IncludeNativeLibrariesForSelfExtract=true
           --output publish
 
+      - name: Sign executable (skipped when no certificate is configured)
+        shell: pwsh
+        env:
+          SIGNING_CERT_BASE64: ${{ secrets.SIGNING_CERT_BASE64 }}
+          SIGNING_CERT_PASSWORD: ${{ secrets.SIGNING_CERT_PASSWORD }}
+        run: |
+          if (-not $env:SIGNING_CERT_BASE64) {
+            Write-Host "::warning::No signing certificate configured. Publishing an UNSIGNED build; Windows may show a SmartScreen warning."
+            exit 0
+          }
+          $pfx = Join-Path $env:RUNNER_TEMP "codesign.pfx"
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:SIGNING_CERT_BASE64))
+          try {
+            ./scripts/sign.ps1 -Path publish\DesktopClock.exe -CertificatePath $pfx -CertificatePassword $env:SIGNING_CERT_PASSWORD
+          } finally {
+            Remove-Item $pfx -Force
+          }
+
       - name: Smoke test (the published exe must start and stay running)
         shell: pwsh
         run: |

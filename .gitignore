@@ -68,3 +68,10 @@ Desktop.ini
 
 # graft's local graph cache — regenerable, not committed (run `graft build`).
 /graft/
+
+# Code-signing certificates and keys - never commit
+*.pfx
+*.p12
+*.snk
+*.cer
+*.key

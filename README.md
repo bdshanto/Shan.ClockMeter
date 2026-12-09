@@ -69,6 +69,10 @@ Settings are stored in `%AppData%\DesktopClock\settings.json`.
 | `NativeMethods.cs` | Win32 calls for click-through and topmost |
 | `Autostart.cs` | Start-with-Windows registry entry |
 
+## Code signing
+
+Windows SmartScreen warns about programs that are not digitally signed with a trusted certificate. The release workflow signs the exe when a certificate is configured as a repository secret, and otherwise publishes an unsigned build. See [docs/SIGNING.md](docs/SIGNING.md) for the options (including free signing for open-source projects) and setup steps.
+
 ## CI/CD
 
 GitHub Actions builds every push and pull request to `main` (`.github/workflows/ci.yml`). Pushing a version tag publishes a self-contained single-file Windows build and attaches it to a GitHub Release (`.github/workflows/release.yml`):
