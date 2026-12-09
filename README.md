@@ -21,8 +21,8 @@ A lightweight, always-on-top digital clock for Windows, built with C# and WPF.
 ## Run
 
 ```powershell
-git clone https://github.com/bdshanto/DesktopClock.git
-cd DesktopClock
+git clone https://github.com/bdshanto/shan-desktop-clock.git
+cd shan-desktop-clock
 dotnet run
 ```
 
