@@ -57,10 +57,10 @@ The **installer** is small instead (about 2 MB): it installs a framework-depende
 
 Releases include `shan-clockmeter-setup-<version>.exe`, a setup wizard that:
 
-- shows the MIT License and asks you to accept it
+- shows the MIT License and asks you to accept it (this is the only place the license is asked; the app itself does not show a license window)
 - installs per user by default (no admin prompt), or for all users if you choose
 - adds a Start menu entry and a desktop shortcut, and starts with Windows (all three are checkboxes you can untick)
-- registers the app in **Settings > Apps > Installed apps** (Programs and Features) with an **Uninstall** button; uninstalling removes the files and shortcuts and offers to delete your settings
+- registers the app in **Settings > Apps > Installed apps** (Programs and Features) with an **Uninstall** button; before updating or uninstalling, Setup closes the running clock (cleanly first, then by force if needed), and uninstalling removes the files, shortcuts and startup entry and offers to delete your settings
 
 To build it yourself (requires [Inno Setup 6](https://jrsoftware.org/isinfo.php): `winget install JRSoftware.InnoSetup`):
 

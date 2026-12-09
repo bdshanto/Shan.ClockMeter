@@ -10,26 +10,37 @@ namespace ClockMeter
         private TrayIcon? _tray;
         private NetworkMonitor? _net;
         private UsageStore? _usage;
+        private EventWaitHandle? _exitEvent;
+        private RegisteredWaitHandle? _exitWait;
+        private const string ExitEventName = "ClockMeter.Exit";
 
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
             _mutex = new Mutex(true, "ClockMeter.SingleInstance", out bool isNew);
+
+            // "ClockMeter.exe --exit" asks the running copy to quit cleanly (used by the installer and
+            // uninstaller, so the tray icon is removed and settings are saved), then does nothing else.
+            if (Array.IndexOf(e.Args, "--exit") >= 0)
+            {
+                if (!isNew)
+                {
+                    try { using var ev = EventWaitHandle.OpenExisting(ExitEventName); ev.Set(); } catch { }
+                }
+                Shutdown();
+                return;
+            }
             if (!isNew) { Shutdown(); return; }
+
+            _exitEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ExitEventName);
+            _exitWait = ThreadPool.RegisterWaitForSingleObject(_exitEvent,
+                (_, _) => Dispatcher.BeginInvoke(new Action(() => Shutdown())), null, Timeout.Infinite, true);
 
             var settings = Settings.Load();
             // Not in portable/test mode (CLOCKMETER_DATA_DIR), which must not touch the registry or shortcuts.
             if (Environment.GetEnvironmentVariable("CLOCKMETER_DATA_DIR") == null)
             {
                 try { Autostart.MigrateLegacy(); Shortcuts.MigrateLegacy(); } catch { }
-            }
-
-            // First run: show the MIT License and continue only once it is accepted.
-            if (!settings.LicenseAccepted)
-            {
-                if (new LicenseWindow().ShowDialog() != true) { Shutdown(); return; }
-                settings.LicenseAccepted = true;
-                settings.Save();
             }
 
             // "Start with Windows" is on by default: switch it on once, then leave it to the user's choice.
@@ -61,6 +72,8 @@ namespace ClockMeter
 
         protected override void OnExit(ExitEventArgs e)
         {
+            _exitWait?.Unregister(null);
+            _exitEvent?.Dispose();
             _tray?.Dispose();
             _net?.Dispose();   // also saves the usage history
             _mutex?.Dispose();

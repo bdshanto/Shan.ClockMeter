@@ -11,7 +11,6 @@ namespace ClockMeter
     {
         public double Left { get; set; } = double.NaN;
         public double Top { get; set; } = double.NaN;
-        public bool LicenseAccepted { get; set; } = false;
         public bool AutostartDefaultApplied { get; set; } = false;   // "Start with Windows" is switched on once, on first run
         public bool Locked { get; set; } = false;
         public bool Use24Hour { get; set; } = false;
