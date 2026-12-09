@@ -29,6 +29,8 @@ jobs:
           --self-contained true
           -p:PublishSingleFile=true
           -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:DebugType=none
           --output publish
 
       - name: Sign executable (skipped when no certificate is configured)
@@ -108,12 +110,23 @@ jobs:
           Compress-Archive -Path publish\DesktopClock.exe -DestinationPath $name
           "ASSET=$name" | Out-File -FilePath $env:GITHUB_ENV -Append
 
+      - name: Package small build (needs the .NET 10 Desktop Runtime)
+        shell: pwsh
+        run: |
+          dotnet publish DesktopClock.csproj --configuration Release --runtime win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=none --output publish-lite
+          if ($LASTEXITCODE -ne 0) { throw "lite publish failed" }
+          $ref = "${{ github.ref_name }}" -replace '[^A-Za-z0-9._-]', '-'
+          $lite = "shan-desktop-clock-$ref-win-x64-framework-dependent.zip"
+          Compress-Archive -Path publish-lite\DesktopClock.exe -DestinationPath $lite
+          "LITE=$lite" | Out-File -FilePath $env:GITHUB_ENV -Append
+
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: shan-desktop-clock-${{ github.run_number }}
           path: |
             ${{ env.ASSET }}
+            ${{ env.LITE }}
             ${{ env.SETUP }}
 
       - name: Create GitHub Release
@@ -122,5 +135,6 @@ jobs:
         with:
           files: |
             ${{ env.ASSET }}
+            ${{ env.LITE }}
             ${{ env.SETUP }}
           generate_release_notes: true

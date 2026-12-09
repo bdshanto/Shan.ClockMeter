@@ -46,6 +46,10 @@ dotnet publish -p:PublishProfile=win-x64
 
 In Visual Studio, use *Build > Publish* and pick the `win-x64` profile.
 
+### Size
+
+The self-contained exe bundles .NET and WPF, so it is large (about 148 MB uncompressed). Releases use single-file compression, which brings it to about 67 MB at the cost of a slightly slower first launch. A framework-dependent zip (under 1 MB) is also attached to each release; it needs the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0) installed. WPF does not support trimming, so the runtime cannot be shrunk further.
+
 ## Installer
 
 Releases include `shan-desktop-clock-setup-<version>.exe`, a setup wizard that:
