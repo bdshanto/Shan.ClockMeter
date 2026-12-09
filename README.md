@@ -78,6 +78,7 @@ The output is in `publish\clickonce\app.publish\`; run `DesktopClock.application
 Inspired by bandwidth monitors such as DU Meter, the clock can show your network activity under the time:
 
 - **Live speed**: current download (cyan) and upload (orange) speed, with a 60-second graph drawn as the clock's background. Switch between bytes (MB/s) and bits (Mbps) in the tray menu.
+- **Glass labels**: the download and upload labels sit on frosted-glass pills so they stay readable over the graph and any wallpaper.
 - **Label position**: *Below the date, centered*, or *Beside the date* with download on the left and upload on the right.
 - **Independent toggles**: show or hide the speed labels, the speed graph and the date separately.
 - **Fonts**: pick the font of the clock and of the labels (date and speeds) under *Fonts*; *More fonts...* opens the full Windows font picker.

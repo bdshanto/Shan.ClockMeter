@@ -7,6 +7,22 @@
     <Window.Resources>
         <!-- One shared, frozen shadow instead of one per text block -->
         <DropShadowEffect x:Key="TextShadow" Color="Black" ShadowDepth="2" Direction="315" BlurRadius="5" Opacity="0.9"/>
+        <!-- Frosted-glass pill behind the download and upload labels -->
+        <Style x:Key="GlassChip" TargetType="Border">
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="8,0,8,1"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#59FFFFFF"/>
+            <Setter Property="Background">
+                <Setter.Value>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#4DFFFFFF" Offset="0"/>
+                        <GradientStop Color="#1AFFFFFF" Offset="0.55"/>
+                        <GradientStop Color="#0DFFFFFF" Offset="1"/>
+                    </LinearGradientBrush>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <DropShadowEffect x:Key="TimeShadow" Color="Black" ShadowDepth="3" Direction="315" BlurRadius="8" Opacity="0.9"/>
     </Window.Resources>
     <Border x:Name="Frame" Padding="0" CornerRadius="8" BorderThickness="1" BorderBrush="Transparent"
@@ -32,19 +48,27 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock x:Name="DownSide" Grid.Column="0" FontFamily="Segoe UI" FontSize="14" Foreground="#00E5FF"
-                                   HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,12,0" Effect="{StaticResource TextShadow}"/>
-                        <TextBlock x:Name="DateText" Grid.Column="1" FontFamily="Segoe UI" FontSize="16"
+                        <Border x:Name="DownChip" Grid.Column="0" Style="{StaticResource GlassChip}"
+                                HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,12,0">
+                            <TextBlock x:Name="DownSide" FontFamily="Segoe UI" FontSize="12" Foreground="#00E5FF" Effect="{StaticResource TextShadow}"/>
+                        </Border>
+                        <TextBlock x:Name="DateText" Grid.Column="1" FontFamily="Segoe UI" FontSize="13"
                                    HorizontalAlignment="Center" Effect="{StaticResource TextShadow}"/>
-                        <TextBlock x:Name="UpSide" Grid.Column="2" FontFamily="Segoe UI" FontSize="14" Foreground="#FF9800"
-                                   HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0,0,0" Effect="{StaticResource TextShadow}"/>
+                        <Border x:Name="UpChip" Grid.Column="2" Style="{StaticResource GlassChip}"
+                                HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0,0,0">
+                            <TextBlock x:Name="UpSide" FontFamily="Segoe UI" FontSize="12" Foreground="#FF9800" Effect="{StaticResource TextShadow}"/>
+                        </Border>
                     </Grid>
 
                     <!-- "Below the date" placement: both labels centered on their own line -->
-                    <TextBlock x:Name="NetText" FontFamily="Segoe UI" FontSize="16" HorizontalAlignment="Center"
-                               Margin="0,6,0,0" Effect="{StaticResource TextShadow}">
-                        <Run x:Name="DownRun" Foreground="#00E5FF"/><Run Text="    "/><Run x:Name="UpRun" Foreground="#FF9800"/>
-                    </TextBlock>
+                    <StackPanel x:Name="NetText" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,0">
+                        <Border Style="{StaticResource GlassChip}" Margin="0,0,10,0">
+                            <TextBlock x:Name="DownRun" FontFamily="Segoe UI" FontSize="13" Foreground="#00E5FF" Effect="{StaticResource TextShadow}"/>
+                        </Border>
+                        <Border Style="{StaticResource GlassChip}">
+                            <TextBlock x:Name="UpRun" FontFamily="Segoe UI" FontSize="13" Foreground="#FF9800" Effect="{StaticResource TextShadow}"/>
+                        </Border>
+                    </StackPanel>
                 </StackPanel>
             </Viewbox>
         </Grid>
