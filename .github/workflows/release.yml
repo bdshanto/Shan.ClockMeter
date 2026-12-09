@@ -33,6 +33,16 @@ jobs:
           -p:DebugType=none
           --output publish
 
+      - name: Publish (framework-dependent, small; used by the installer)
+        run: >
+          dotnet publish DesktopClock.csproj
+          --configuration Release
+          --runtime win-x64
+          --self-contained false
+          -p:PublishSingleFile=true
+          -p:DebugType=none
+          --output publish-lite
+
       - name: Sign executable (skipped when no certificate is configured)
         shell: pwsh
         env:
@@ -46,7 +56,9 @@ jobs:
           $pfx = Join-Path $env:RUNNER_TEMP "codesign.pfx"
           [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:SIGNING_CERT_BASE64))
           try {
-            ./scripts/sign.ps1 -Path publish\DesktopClock.exe -CertificatePath $pfx -CertificatePassword $env:SIGNING_CERT_PASSWORD
+            foreach ($exe in 'publish\DesktopClock.exe', 'publish-lite\DesktopClock.exe') {
+              ./scripts/sign.ps1 -Path $exe -CertificatePath $pfx -CertificatePassword $env:SIGNING_CERT_PASSWORD
+            }
           } finally {
             Remove-Item $pfx -Force
           }
@@ -82,7 +94,7 @@ jobs:
           }
 
           New-Item -ItemType Directory -Force installer-src | Out-Null
-          Copy-Item publish\DesktopClock.exe installer-src\DesktopClock.exe
+          Copy-Item publish-lite\DesktopClock.exe installer-src\DesktopClock.exe
           & $iscc installer\DesktopClock.iss "/DMyAppVersion=$version" "/DSourceDir=$PWD\installer-src"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compile failed" }
 
@@ -113,8 +125,6 @@ jobs:
       - name: Package small build (needs the .NET 10 Desktop Runtime)
         shell: pwsh
         run: |
-          dotnet publish DesktopClock.csproj --configuration Release --runtime win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=none --output publish-lite
-          if ($LASTEXITCODE -ne 0) { throw "lite publish failed" }
           $ref = "${{ github.ref_name }}" -replace '[^A-Za-z0-9._-]', '-'
           $lite = "shan-desktop-clock-$ref-win-x64-framework-dependent.zip"
           Compress-Archive -Path publish-lite\DesktopClock.exe -DestinationPath $lite

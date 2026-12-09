@@ -2,7 +2,7 @@
 .SYNOPSIS
   Builds the Windows installer (Setup.exe) for Desktop Clock.
 .DESCRIPTION
-  Publishes the app as a self-contained single-file exe, then compiles installer\DesktopClock.iss
+  Publishes the app as a small framework-dependent single-file exe (the installer downloads the .NET runtime when it is missing), then compiles installer\DesktopClock.iss
   with Inno Setup. The installer registers the app in Programs and Features (with an uninstaller),
   adds a Start menu entry, and can add a desktop shortcut and start-with-Windows.
   Optionally signs the exe and the installer.
@@ -35,9 +35,8 @@ if (Test-Path $src) { Remove-Item $src -Recurse -Force }
 dotnet publish DesktopClock.csproj `
     --configuration Release `
     --runtime $Runtime `
-    --self-contained true `
+    --self-contained false `
     -p:PublishSingleFile=true `
-    -p:IncludeNativeLibrariesForSelfExtract=true `
     -p:DebugType=none `
     --output $src
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed" }
