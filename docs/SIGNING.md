@@ -16,7 +16,7 @@ Even a properly signed new app can show a SmartScreen warning at first until it 
 ## How signing works in this repository
 
 - `scripts/sign.ps1` signs a file with a `.pfx` certificate (SHA-256, trusted timestamp) and verifies the result.
-- The release workflow (`.github/workflows/release.yml`) signs `DesktopClock.exe` **before** the smoke test and packaging, when a certificate is configured. Without one it still builds, logs a warning, and publishes an unsigned build.
+- The release workflow (`.github/workflows/release.yml`) signs `DesktopClock.exe` **before** the smoke test and packaging, and also signs the `Setup.exe` installer, when a certificate is configured. `build-installer.ps1 -CertificatePath ... -CertificatePassword ...` does the same locally. Without one it still builds, logs a warning, and publishes an unsigned build.
 
 ### Configure the release workflow
 
