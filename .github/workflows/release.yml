@@ -21,9 +21,16 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
+      - name: Work out the version
+        shell: pwsh
+        run: |
+          if ("${{ github.ref_name }}" -match '^v(\d+\.\d+\.\d+)') { $v = $Matches[1] } else { $v = "0.0.0" }
+          "VERSION=$v" | Out-File -FilePath $env:GITHUB_ENV -Append
+
       - name: Publish (self-contained, single file)
         run: >
           dotnet publish DesktopClock.csproj
+          -p:Version=$env:VERSION
           --configuration Release
           --runtime win-x64
           --self-contained true
@@ -36,6 +43,7 @@ jobs:
       - name: Publish (framework-dependent, small; used by the installer)
         run: >
           dotnet publish DesktopClock.csproj
+          -p:Version=$env:VERSION
           --configuration Release
           --runtime win-x64
           --self-contained false
