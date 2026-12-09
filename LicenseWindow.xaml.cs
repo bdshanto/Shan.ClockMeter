@@ -2,7 +2,7 @@ using System.IO;
 using System.Reflection;
 using System.Windows;
 
-namespace DesktopClock
+namespace ClockMeter
 {
     public partial class LicenseWindow : Window
     {

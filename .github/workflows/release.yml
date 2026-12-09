@@ -29,7 +29,7 @@ jobs:
 
       - name: Publish (self-contained, single file)
         run: >
-          dotnet publish DesktopClock.csproj
+          dotnet publish ClockMeter.csproj
           -p:Version=$env:VERSION
           --configuration Release
           --runtime win-x64
@@ -42,7 +42,7 @@ jobs:
 
       - name: Publish (framework-dependent, small; used by the installer)
         run: >
-          dotnet publish DesktopClock.csproj
+          dotnet publish ClockMeter.csproj
           -p:Version=$env:VERSION
           --configuration Release
           --runtime win-x64
@@ -64,7 +64,7 @@ jobs:
           $pfx = Join-Path $env:RUNNER_TEMP "codesign.pfx"
           [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:SIGNING_CERT_BASE64))
           try {
-            foreach ($exe in 'publish\DesktopClock.exe', 'publish-lite\DesktopClock.exe') {
+            foreach ($exe in 'publish\ClockMeter.exe', 'publish-lite\ClockMeter.exe') {
               ./scripts/sign.ps1 -Path $exe -CertificatePath $pfx -CertificatePassword $env:SIGNING_CERT_PASSWORD
             }
           } finally {
@@ -75,12 +75,12 @@ jobs:
         shell: pwsh
         run: |
           $settings = Join-Path $env:RUNNER_TEMP "smoke-appdata"
-          New-Item -ItemType Directory -Force (Join-Path $settings "DesktopClock") | Out-Null
-          '{"LicenseAccepted": true, "AutostartDefaultApplied": true}' | Set-Content (Join-Path $settings "DesktopClock\settings.json")
+          New-Item -ItemType Directory -Force (Join-Path $settings "ClockMeter") | Out-Null
+          '{"LicenseAccepted": true, "AutostartDefaultApplied": true}' | Set-Content (Join-Path $settings "ClockMeter\settings.json")
           $env:APPDATA = $settings
-          $p = Start-Process -FilePath "publish\DesktopClock.exe" -PassThru
+          $p = Start-Process -FilePath "publish\ClockMeter.exe" -PassThru
           Start-Sleep -Seconds 10
-          if ($p.HasExited) { throw "DesktopClock.exe exited at startup with code $($p.ExitCode)" }
+          if ($p.HasExited) { throw "ClockMeter.exe exited at startup with code $($p.ExitCode)" }
           Stop-Process -Id $p.Id -Force
           Write-Host "Smoke test passed: the app started and stayed running."
 
@@ -102,11 +102,11 @@ jobs:
           }
 
           New-Item -ItemType Directory -Force installer-src | Out-Null
-          Copy-Item publish-lite\DesktopClock.exe installer-src\DesktopClock.exe
-          & $iscc installer\DesktopClock.iss "/DMyAppVersion=$version" "/DSourceDir=$PWD\installer-src"
+          Copy-Item publish-lite\ClockMeter.exe installer-src\ClockMeter.exe
+          & $iscc installer\ClockMeter.iss "/DMyAppVersion=$version" "/DSourceDir=$PWD\installer-src"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compile failed" }
 
-          $setup = "publish\installer\shan-desktop-clock-setup-$version.exe"
+          $setup = "publish\installer\shan-clockmeter-setup-$version.exe"
           if (-not (Test-Path $setup)) { throw "Installer not found at $setup" }
 
           if ($env:SIGNING_CERT_BASE64) {
@@ -126,22 +126,22 @@ jobs:
         shell: pwsh
         run: |
           $ref = "${{ github.ref_name }}" -replace '[^A-Za-z0-9._-]', '-'
-          $name = "shan-desktop-clock-$ref-win-x64.zip"
-          Compress-Archive -Path publish\DesktopClock.exe -DestinationPath $name
+          $name = "shan-clockmeter-$ref-win-x64.zip"
+          Compress-Archive -Path publish\ClockMeter.exe -DestinationPath $name
           "ASSET=$name" | Out-File -FilePath $env:GITHUB_ENV -Append
 
       - name: Package small build (needs the .NET 10 Desktop Runtime)
         shell: pwsh
         run: |
           $ref = "${{ github.ref_name }}" -replace '[^A-Za-z0-9._-]', '-'
-          $lite = "shan-desktop-clock-$ref-win-x64-framework-dependent.zip"
-          Compress-Archive -Path publish-lite\DesktopClock.exe -DestinationPath $lite
+          $lite = "shan-clockmeter-$ref-win-x64-framework-dependent.zip"
+          Compress-Archive -Path publish-lite\ClockMeter.exe -DestinationPath $lite
           "LITE=$lite" | Out-File -FilePath $env:GITHUB_ENV -Append
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: shan-desktop-clock-${{ github.run_number }}
+          name: shan-clockmeter-${{ github.run_number }}
           path: |
             ${{ env.ASSET }}
             ${{ env.LITE }}

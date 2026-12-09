@@ -2,7 +2,7 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace DesktopClock
+namespace ClockMeter
 {
     public class TrayIcon : IDisposable
     {
@@ -22,7 +22,7 @@ namespace DesktopClock
             _icon = new NotifyIcon
             {
                 Icon = CreateClockIcon(),
-                Text = "Desktop Clock",
+                Text = "ClockMeter",
                 Visible = true,
                 ContextMenuStrip = _menu
             };
@@ -147,7 +147,7 @@ namespace DesktopClock
             try { Shortcuts.Set(where, !Shortcuts.Exists(where)); }
             catch (Exception ex)
             {
-                MessageBox.Show("Could not change the shortcut: " + ex.Message, "Desktop Clock",
+                MessageBox.Show("Could not change the shortcut: " + ex.Message, "ClockMeter",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }

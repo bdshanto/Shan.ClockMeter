@@ -85,7 +85,7 @@ foreach ($sc in @(@(164, 314), @(192, 386), @(246, 459), @(328, 628))) {   # wel
     $g.TextRenderingHint = 'AntiAliasGridFit'
     $f = New-Object System.Drawing.Font 'Segoe UI Semibold', ($wd * 0.095), ([System.Drawing.FontStyle]::Regular), ([System.Drawing.GraphicsUnit]::Pixel)
     $sf = New-Object System.Drawing.StringFormat; $sf.Alignment = 'Center'
-    $g.DrawString("Shan`nDesktop Clock", $f, [System.Drawing.Brushes]::White, [System.Drawing.RectangleF]::new(0, $ht * 0.18 + $cs + $ht * 0.05, $wd, $ht * 0.2), $sf)
+    $g.DrawString("ClockMeter", $f, [System.Drawing.Brushes]::White, [System.Drawing.RectangleF]::new(0, $ht * 0.18 + $cs + $ht * 0.05, $wd, $ht * 0.2), $sf)
     $g.Dispose(); Save-Bmp $b (Join-Path $inst "wizard-large-$wd.bmp")
 }
 Write-Host "Generated assets\app.ico and installer\wizard-*.bmp"

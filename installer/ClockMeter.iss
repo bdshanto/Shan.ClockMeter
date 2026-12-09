@@ -1,5 +1,5 @@
-; Inno Setup script for Shan Desktop Clock.
-; Build with: iscc installer\DesktopClock.iss /DMyAppVersion=1.0.0 /DSourceDir=<folder containing DesktopClock.exe>
+; Inno Setup script for ClockMeter.
+; Build with: iscc installer\ClockMeter.iss /DMyAppVersion=1.0.0 /DSourceDir=<folder containing ClockMeter.exe>
 ; (or run .\build-installer.ps1, which publishes the app and runs this for you)
 
 #ifndef MyAppVersion
@@ -9,10 +9,10 @@
   #define SourceDir "..\publish\installer-src"
 #endif
 
-#define MyAppName "Shan Desktop Clock"
-#define MyAppExe "DesktopClock.exe"
+#define MyAppName "ClockMeter"
+#define MyAppExe "ClockMeter.exe"
 #define MyAppPublisher "bdshanto"
-#define MyAppURL "https://github.com/bdshanto/shan-desktop-clock"
+#define MyAppURL "https://github.com/bdshanto/shan-clockmeter"
 
 [Setup]
 ; AppId identifies the app for upgrades and uninstall. Never change it.
@@ -35,7 +35,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 LicenseFile=..\LICENSE
 OutputDir=..\publish\installer
-OutputBaseFilename=shan-desktop-clock-setup-{#MyAppVersion}
+OutputBaseFilename=shan-clockmeter-setup-{#MyAppVersion}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -62,20 +62,26 @@ Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 ; Names match the shortcuts the app's own tray menu creates, so they are never duplicated.
-Name: "{autoprograms}\Desktop Clock"; Filename: "{app}\{#MyAppExe}"; Comment: "Always-on-top desktop digital clock"
-Name: "{autodesktop}\Desktop Clock"; Filename: "{app}\{#MyAppExe}"; Check: WantDesktopIcon
+Name: "{autoprograms}\ClockMeter"; Filename: "{app}\{#MyAppExe}"; Comment: "Always-on-top desktop digital clock"
+Name: "{autodesktop}\ClockMeter"; Filename: "{app}\{#MyAppExe}"; Check: WantDesktopIcon
 
 [Registry]
 ; Same value the app's "Start with Windows" menu item uses.
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "DesktopClock"; ValueData: """{app}\{#MyAppExe}"""; Check: WantStartup; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "ClockMeter"; ValueData: """{app}\{#MyAppExe}"""; Check: WantStartup; Flags: uninsdeletevalue
 
 ; "Launch the app" is a standard checkbox on the finish page, added in [Code]
 ; (the built-in postinstall checkbox uses the same owner-drawn list as the task list).
 
-[UninstallDelete]
-; Remove shortcuts the app may have created itself from its tray menu.
+[InstallDelete]
+; Upgrading from the app's earlier name (Desktop Clock): remove the old program and shortcuts.
+Type: files; Name: "{app}\DesktopClock.exe"
 Type: files; Name: "{autodesktop}\Desktop Clock.lnk"
 Type: files; Name: "{autoprograms}\Desktop Clock.lnk"
+
+[UninstallDelete]
+; Remove shortcuts the app may have created itself from its tray menu.
+Type: files; Name: "{autodesktop}\ClockMeter.lnk"
+Type: files; Name: "{autoprograms}\ClockMeter.lnk"
 
 [Code]
 const
@@ -218,8 +224,11 @@ begin
   // The wizard already required accepting the MIT License, so skip the app's first-run license prompt.
   if CurStep = ssPostInstall then
   begin
-    SettingsFile := ExpandConstant('{userappdata}\DesktopClock\settings.json');
-    if not FileExists(SettingsFile) then
+    // The startup entry used to be called DesktopClock; the new one is written by the [Registry] section.
+    RegDeleteValue(HKEY_CURRENT_USER, 'Software\Microsoft\Windows\CurrentVersion\Run', 'DesktopClock');
+    SettingsFile := ExpandConstant('{userappdata}\ClockMeter\settings.json');
+    // An existing DesktopClock settings file is copied over by the app on first start, so leave it alone.
+    if not FileExists(SettingsFile) and not FileExists(ExpandConstant('{userappdata}\DesktopClock\settings.json')) then
     begin
       ForceDirectories(ExtractFilePath(SettingsFile));
       // AutostartDefaultApplied: the wizard's startup checkbox already decided this, so the app must not override it.
@@ -233,13 +242,16 @@ begin
   if CurUninstallStep = usPostUninstall then
   begin
     // Remove the startup entry however it was created (installer task or the app's own menu).
-    RegDeleteValue(HKEY_CURRENT_USER, 'Software\Microsoft\Windows\CurrentVersion\Run', 'DesktopClock');
+    RegDeleteValue(HKEY_CURRENT_USER, 'Software\Microsoft\Windows\CurrentVersion\Run', 'ClockMeter');
 
     if not UninstallSilent then
     begin
-      if MsgBox('Also remove your Desktop Clock settings (position, size, colors)?',
+      if MsgBox('Also remove your ClockMeter settings (position, size, colors)?',
                 mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
-        DelTree(ExpandConstant('{userappdata}\DesktopClock'), True, True, True);
+        begin
+          DelTree(ExpandConstant('{userappdata}\ClockMeter'), True, True, True);
+          DelTree(ExpandConstant('{userappdata}\DesktopClock'), True, True, True);
+        end;
     end;
   end;
 end;

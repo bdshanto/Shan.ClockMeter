@@ -16,7 +16,7 @@ Even a properly signed new app can show a SmartScreen warning at first until it 
 ## How signing works in this repository
 
 - `scripts/sign.ps1` signs a file with a `.pfx` certificate (SHA-256, trusted timestamp) and verifies the result.
-- The release workflow (`.github/workflows/release.yml`) signs `DesktopClock.exe` **before** the smoke test and packaging, and also signs the `Setup.exe` installer, when a certificate is configured. `build-installer.ps1 -CertificatePath ... -CertificatePassword ...` does the same locally. Without one it still builds, logs a warning, and publishes an unsigned build.
+- The release workflow (`.github/workflows/release.yml`) signs `ClockMeter.exe` **before** the smoke test and packaging, and also signs the `Setup.exe` installer, when a certificate is configured. `build-installer.ps1 -CertificatePath ... -CertificatePassword ...` does the same locally. Without one it still builds, logs a warning, and publishes an unsigned build.
 
 ### Configure the release workflow
 
@@ -36,8 +36,8 @@ Providers that sign through their own service (SignPath, Azure Artifact Signing)
 ```powershell
 .\scripts\new-test-certificate.ps1 -Password "choose-a-password"      # creates test-codesign.pfx
 dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish\signed
-.\scripts\sign.ps1 -Path publish\signed\DesktopClock.exe -CertificatePath test-codesign.pfx -CertificatePassword "choose-a-password" -TimestampUrl ""
-Get-AuthenticodeSignature publish\signed\DesktopClock.exe
+.\scripts\sign.ps1 -Path publish\signed\ClockMeter.exe -CertificatePath test-codesign.pfx -CertificatePassword "choose-a-password" -TimestampUrl ""
+Get-AuthenticodeSignature publish\signed\ClockMeter.exe
 ```
 
 With a self-signed test certificate the status reads *UnknownError / root certificate not trusted*, which is expected.

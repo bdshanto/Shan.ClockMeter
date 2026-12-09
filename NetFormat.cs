@@ -1,7 +1,7 @@
 using System;
 using System.Globalization;
 
-namespace DesktopClock
+namespace ClockMeter
 {
     public static class NetFormat
     {

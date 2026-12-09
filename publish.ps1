@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Publishes Desktop Clock as a self-contained single-file Windows build and zips it.
+  Publishes ClockMeter as a self-contained single-file Windows build and zips it.
 .EXAMPLE
   .\publish.ps1                      # win-x64, framework-included
   .\publish.ps1 -Runtime win-arm64   # other runtime
@@ -20,7 +20,7 @@ if (Test-Path $out) { Remove-Item $out -Recurse -Force }
 
 $selfContained = if ($FrameworkDependent) { "false" } else { "true" }
 
-dotnet publish DesktopClock.csproj `
+dotnet publish ClockMeter.csproj `
     --configuration Release `
     --runtime $Runtime `
     --self-contained $selfContained `
@@ -31,9 +31,9 @@ dotnet publish DesktopClock.csproj `
     --output $out
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed" }
 
-$zip = Join-Path $PSScriptRoot "publish\shan-desktop-clock-$Version-$Runtime.zip"
+$zip = Join-Path $PSScriptRoot "publish\shan-clockmeter-$Version-$Runtime.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
-Compress-Archive -Path (Join-Path $out "DesktopClock.exe") -DestinationPath $zip
+Compress-Archive -Path (Join-Path $out "ClockMeter.exe") -DestinationPath $zip
 
 Write-Host "Published: $out"
 Write-Host "Package:   $zip"

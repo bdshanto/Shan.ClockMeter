@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an idea for Desktop Clock
+about: Suggest an idea for ClockMeter
 title: "[Feature] "
 labels: enhancement
 ---

@@ -1,13 +1,13 @@
 using System;
 using System.IO;
 
-namespace DesktopClock
+namespace ClockMeter
 {
     public enum ShortcutLocation { Desktop, StartMenu }
 
     public static class Shortcuts
     {
-        private const string Name = "Desktop Clock.lnk";
+        private const string Name = "ClockMeter.lnk";
 
         public static string PathFor(ShortcutLocation where)
         {
@@ -15,6 +15,17 @@ namespace DesktopClock
                 ? Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory)
                 : Environment.GetFolderPath(Environment.SpecialFolder.Programs);
             return System.IO.Path.Combine(folder, Name);
+        }
+
+        // Replace shortcuts named after the old app name ("Desktop Clock.lnk") with the new one.
+        public static void MigrateLegacy()
+        {
+            foreach (var where in new[] { ShortcutLocation.Desktop, ShortcutLocation.StartMenu })
+            {
+                string old = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(PathFor(where))!, "Desktop Clock.lnk");
+                if (!File.Exists(old)) continue;
+                try { File.Delete(old); Set(where, true); } catch { }
+            }
         }
 
         public static bool Exists(ShortcutLocation where) => File.Exists(PathFor(where));

@@ -1,11 +1,11 @@
 # Contributing
 
-Thanks for your interest in improving Desktop Clock!
+Thanks for your interest in improving ClockMeter!
 
 ## Getting started
 
 1. Fork the repository and clone your fork.
-2. Install the .NET SDK for the target framework in `DesktopClock.csproj`.
+2. Install the .NET SDK for the target framework in `ClockMeter.csproj`.
 3. Build and run:
    ```powershell
    dotnet build
@@ -29,7 +29,7 @@ Thanks for your interest in improving Desktop Clock!
 
 ## Reporting bugs and requesting features
 
-Use the [issue templates](https://github.com/bdshanto/shan-desktop-clock/issues/new/choose). Include your Windows version, .NET version and steps to reproduce.
+Use the [issue templates](https://github.com/bdshanto/shan-clockmeter/issues/new/choose). Include your Windows version, .NET version and steps to reproduce.
 
 ## Security
 

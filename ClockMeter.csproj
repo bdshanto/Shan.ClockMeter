@@ -6,14 +6,14 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <AssemblyName>DesktopClock</AssemblyName>
-    <RootNamespace>DesktopClock</RootNamespace>
+    <AssemblyName>ClockMeter</AssemblyName>
+    <RootNamespace>ClockMeter</RootNamespace>
     <!-- Lower idle footprint: no background GC thread, no profile-guided tiering overhead -->
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     <TieredPGO>false</TieredPGO>
     <Version>1.0.3</Version>
     <Authors>Hasibul Islam Shanto</Authors>
-    <Product>Shan Desktop Clock</Product>
+    <Product>ClockMeter</Product>
     <ApplicationIcon>assets\app.ico</ApplicationIcon>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>

@@ -1,16 +1,16 @@
 using System;
 using System.Reflection;
 
-namespace DesktopClock
+namespace ClockMeter
 {
     // Who made the app and where to find them, plus the running version.
     public static class AboutInfo
     {
-        public const string AppName = "Shan Desktop Clock";
+        public const string AppName = "ClockMeter";
         public const string Developer = "Hasibul Islam Shanto";
         public const string GitHubUrl = "https://github.com/bdshanto";
         public const string LinkedInUrl = "https://www.linkedin.com/in/bdshanto/";
-        public const string ProjectUrl = "https://github.com/bdshanto/shan-desktop-clock";
+        public const string ProjectUrl = "https://github.com/bdshanto/shan-clockmeter";
 
         // "1.0.3" from the build, without the "+commit" suffix the SDK appends.
         public static string Version
