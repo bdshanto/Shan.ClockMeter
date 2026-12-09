@@ -24,6 +24,6 @@
         </StackPanel>
 
         <TextBlock Text="Released under the MIT License." Foreground="#FF666666" HorizontalAlignment="Center" Margin="0,16,0,0"/>
-        <Button Content="Close" Width="90" Height="28" IsDefault="True" IsCancel="True" HorizontalAlignment="Center" Margin="0,16,0,0"/>
+        <Button Content="Close" Width="90" Height="28" IsDefault="True" IsCancel="True" Click="Close_Click" HorizontalAlignment="Center" Margin="0,16,0,0"/>
     </StackPanel>
 </Window>

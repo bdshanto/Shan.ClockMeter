@@ -41,6 +41,9 @@ namespace ClockMeter
             catch { /* the photo is decoration only */ }
         }
 
+        // IsCancel only closes a window shown with ShowDialog; this one is shown non-modally.
+        private void Close_Click(object sender, RoutedEventArgs e) => Close();
+
         private void Link_Click(object sender, RoutedEventArgs e)
         {
             if (sender is Hyperlink { Tag: string url } && url.StartsWith("https://", StringComparison.Ordinal))
