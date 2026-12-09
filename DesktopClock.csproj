@@ -11,9 +11,11 @@
     <!-- Lower idle footprint: no background GC thread, no profile-guided tiering overhead -->
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     <TieredPGO>false</TieredPGO>
+    <ApplicationIcon>assets\app.ico</ApplicationIcon>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="LICENSE" LogicalName="LICENSE.txt" />
+    <EmbeddedResource Include="assets\app.ico" LogicalName="app.ico" />
   </ItemGroup>
 </Project>

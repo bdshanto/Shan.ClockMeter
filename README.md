@@ -147,6 +147,8 @@ Settings are stored in `%AppData%\DesktopClock\settings.json`.
 | `NetworkMonitor.cs` | Samples adapter counters, speed, usage and limit alerts |
 | `UsageStore.cs`, `UsageWindow.xaml(.cs)` | Daily usage totals and the usage report window |
 | `NetFormat.cs` | Formats speeds and byte totals |
+| `assets/app.ico` | App icon (exe, shortcuts, tray); regenerate it and the installer images with `scripts/generate-icons.ps1` |
+| `installer/` | Inno Setup script and wizard images |
 | `Autostart.cs` | Start-with-Windows registry entry |
 
 ## Code signing
