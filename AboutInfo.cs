@@ -9,7 +9,7 @@ namespace DesktopClock
         public const string AppName = "Shan Desktop Clock";
         public const string Developer = "Hasibul Islam Shanto";
         public const string GitHubUrl = "https://github.com/bdshanto";
-        public const string LinkedInUrl = "";   // set to the full LinkedIn profile URL to show the link
+        public const string LinkedInUrl = "https://www.linkedin.com/in/bdshanto/";
         public const string ProjectUrl = "https://github.com/bdshanto/shan-desktop-clock";
 
         // "1.0.3" from the build, without the "+commit" suffix the SDK appends.
