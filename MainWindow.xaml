@@ -17,6 +17,21 @@
                     <DropShadowEffect Color="Black" ShadowDepth="2" Direction="315" BlurRadius="5" Opacity="0.9"/>
                 </TextBlock.Effect>
             </TextBlock>
+            <StackPanel x:Name="NetPanel" Margin="0,6,0,0">
+                <TextBlock x:Name="NetText" FontFamily="Segoe UI" FontSize="16" HorizontalAlignment="Center">
+                    <TextBlock.Effect>
+                        <DropShadowEffect Color="Black" ShadowDepth="2" Direction="315" BlurRadius="5" Opacity="0.9"/>
+                    </TextBlock.Effect>
+                    <Run x:Name="DownRun" Foreground="#00E5FF"/><Run Text="    "/><Run x:Name="UpRun" Foreground="#FF9800"/>
+                </TextBlock>
+                <Border Margin="0,4,0,0" HorizontalAlignment="Center" CornerRadius="3" Background="#22FFFFFF"
+                        BorderBrush="#33FFFFFF" BorderThickness="1">
+                    <Canvas x:Name="Graph" Width="240" Height="34" ClipToBounds="True">
+                        <Polyline x:Name="DownLine" Stroke="#00E5FF" StrokeThickness="1.6" StrokeLineJoin="Round"/>
+                        <Polyline x:Name="UpLine" Stroke="#FF9800" StrokeThickness="1.6" StrokeLineJoin="Round"/>
+                    </Canvas>
+                </Border>
+            </StackPanel>
         </StackPanel></Viewbox>
     </Border>
 </Window>
