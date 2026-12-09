@@ -94,6 +94,20 @@ var
   OptionsPage: TWizardPage;
   DesktopIconBox, StartupBox, LaunchBox: TNewCheckBox;
 
+// Close the running clock before its files are replaced or removed. First run "--exit" so it quits cleanly (it
+// removes its own tray icon when it does), then force-stop whatever is still running. The old
+// program name (DesktopClock.exe) is covered too, for upgrades.
+procedure StopRunningApp;
+var
+  Code: Integer;
+begin
+  if FileExists(ExpandConstant('{app}\{#MyAppExe}')) then
+    Exec(ExpandConstant('{app}\{#MyAppExe}'), '--exit', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  Sleep(2000);
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /T /IM {#MyAppExe}', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /T /IM DesktopClock.exe', '', SW_HIDE, ewWaitUntilTerminated, Code);
+end;
+
 procedure InitializeWizard;
 var
   Heading: TNewStaticText;
@@ -180,6 +194,7 @@ var
   ResultCode: Integer;
 begin
   Result := '';
+  StopRunningApp;
   if DesktopRuntimeInstalled then Exit;
 
   DownloadPage.Clear;
@@ -221,7 +236,6 @@ begin
   if (CurStep = ssDone) and (LaunchBox <> nil) and LaunchBox.Checked and not WizardSilent then
     ExecAsOriginalUser(ExpandConstant('{app}\{#MyAppExe}'), '', '', SW_SHOW, ewNoWait, ResultCode);
 
-  // The wizard already required accepting the MIT License, so skip the app's first-run license prompt.
   if CurStep = ssPostInstall then
   begin
     // The startup entry used to be called DesktopClock; the new one is written by the [Registry] section.
@@ -232,13 +246,16 @@ begin
     begin
       ForceDirectories(ExtractFilePath(SettingsFile));
       // AutostartDefaultApplied: the wizard's startup checkbox already decided this, so the app must not override it.
-      SaveStringToFile(SettingsFile, '{"LicenseAccepted": true, "AutostartDefaultApplied": true}', False);
+      SaveStringToFile(SettingsFile, '{"AutostartDefaultApplied": true}', False);
     end;
   end;
 end;
 
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
+  // Stop the running app (and its tray icon) before any file is removed.
+  if CurUninstallStep = usUninstall then StopRunningApp;
+
   if CurUninstallStep = usPostUninstall then
   begin
     // Remove the startup entry however it was created (installer task or the app's own menu).

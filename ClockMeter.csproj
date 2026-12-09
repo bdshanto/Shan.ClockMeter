@@ -18,7 +18,6 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
   <ItemGroup>
-    <EmbeddedResource Include="LICENSE" LogicalName="LICENSE.txt" />
     <EmbeddedResource Include="assets\app.ico" LogicalName="app.ico" />
     <EmbeddedResource Include="assets\developer.jpg" LogicalName="developer.jpg" />
   </ItemGroup>
