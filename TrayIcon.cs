@@ -50,6 +50,16 @@ namespace DesktopClock
             finally { DestroyIcon(h); }
         }
 
+        private void ToggleShortcut(ShortcutLocation where)
+        {
+            try { Shortcuts.Set(where, !Shortcuts.Exists(where)); }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Could not change the shortcut: " + ex.Message, "Desktop Clock",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
         private void Change(Action a) { a(); _s.Save(); _w.ApplyAppearance(); }
 
         private ToolStripMenuItem Item(string text, Action onClick, bool check = false)
@@ -92,6 +102,8 @@ namespace DesktopClock
             _menu.Items.Add(op);
 
             _menu.Items.Add(new ToolStripSeparator());
+            _menu.Items.Add(Item("Desktop shortcut", () => ToggleShortcut(ShortcutLocation.Desktop), Shortcuts.Exists(ShortcutLocation.Desktop)));
+            _menu.Items.Add(Item("Start menu shortcut", () => ToggleShortcut(ShortcutLocation.StartMenu), Shortcuts.Exists(ShortcutLocation.StartMenu)));
             _menu.Items.Add(Item("Start with Windows", () => Autostart.Set(!Autostart.IsEnabled()), Autostart.IsEnabled()));
             _menu.Items.Add(Item("Exit", () => { _s.Save(); System.Windows.Application.Current.Shutdown(); }));
         }

@@ -12,6 +12,7 @@ A lightweight, always-on-top digital clock for Windows, built with C# and WPF.
 - **Customizable**: 12/24-hour, seconds, date, size, color, opacity
 - **Remembers** its position, size and settings
 - **Start with Windows** option
+- **Desktop and Start menu shortcuts** you can add or remove from the tray menu
 
 ## Requirements
 
