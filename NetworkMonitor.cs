@@ -4,7 +4,7 @@ using System.Diagnostics;
 using System.Net.NetworkInformation;
 using System.Windows.Threading;
 
-namespace DesktopClock
+namespace ClockMeter
 {
     // Samples network adapter counters once a second, publishes current speed and records daily totals.
     // The adapter list is cached (rebuilt only when Windows reports a network change), so a normal tick

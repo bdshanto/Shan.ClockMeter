@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 
-namespace DesktopClock
+namespace ClockMeter
 {
     public class DayUsage
     {
@@ -14,7 +14,7 @@ namespace DesktopClock
         public long Total => Down + Up;
     }
 
-    // Persists per-day network totals to %AppData%\DesktopClock\usage.json.
+    // Persists per-day network totals to %AppData%\ClockMeter\usage.json.
     public sealed class UsageStore
     {
         private class Data
@@ -31,9 +31,7 @@ namespace DesktopClock
 
         public UsageStore(string? path = null)
         {
-            _path = path ?? Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "DesktopClock", "usage.json");
+            _path = path ?? Path.Combine(AppPaths.Dir, "usage.json");
         }
 
         private static string Key(DateTime day) => day.ToString("yyyy-MM-dd");

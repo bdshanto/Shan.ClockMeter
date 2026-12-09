@@ -11,7 +11,7 @@
 #>
 param(
     [Parameter(Mandatory)][string]$Password,
-    [string]$Subject = "CN=Shan Desktop Clock (test)",
+    [string]$Subject = "CN=ClockMeter (test)",
     [string]$OutFile = "test-codesign.pfx"
 )
 

@@ -1,8 +1,8 @@
-# Desktop Clock
+# ClockMeter
 
-A lightweight, always-on-top digital clock for Windows, built with C# and WPF.
+A lightweight, always-on-top digital clock for Windows with a built-in live network meter, built with C# and WPF.
 
-![Desktop Clock screenshot](docs/screenshot.png)
+![ClockMeter screenshot](docs/screenshot.png)
 
 *The clock while unlocked, with download on the left and upload on the right of the date; the outline disappears once it is locked.*
 
@@ -15,18 +15,18 @@ A lightweight, always-on-top digital clock for Windows, built with C# and WPF.
 - **Desktop and Start menu shortcuts** you can add or remove from the tray menu
 - **Network meter**: live download and upload speed with a graph, daily/weekly/monthly usage reports, and data-limit alerts; speed labels, graph and date can each be switched on or off
 - **About page**: tray menu > *About...* shows the version, the developer and project links
-- **Light on resources**: about 1-2% of one CPU core and roughly 55-80 MB of memory in typical use (see [Performance](#performance))
+- **Light on resources**: around 1% of one CPU core and roughly 45-90 MB of memory in typical use (see [Performance](#performance))
 
 ## Requirements
 
 - Windows 10 or 11
-- [.NET SDK](https://dotnet.microsoft.com/download) matching the target framework in `DesktopClock.csproj` (currently `net10.0-windows`)
+- [.NET SDK](https://dotnet.microsoft.com/download) matching the target framework in `ClockMeter.csproj` (currently `net10.0-windows`)
 
 ## Run
 
 ```powershell
-git clone https://github.com/bdshanto/shan-desktop-clock.git
-cd shan-desktop-clock
+git clone https://github.com/bdshanto/shan-clockmeter.git
+cd shan-clockmeter
 dotnet run
 ```
 
@@ -55,7 +55,7 @@ The **installer** is small instead (about 2 MB): it installs a framework-depende
 
 ## Installer
 
-Releases include `shan-desktop-clock-setup-<version>.exe`, a setup wizard that:
+Releases include `shan-clockmeter-setup-<version>.exe`, a setup wizard that:
 
 - shows the MIT License and asks you to accept it
 - installs per user by default (no admin prompt), or for all users if you choose
@@ -65,10 +65,10 @@ Releases include `shan-desktop-clock-setup-<version>.exe`, a setup wizard that:
 To build it yourself (requires [Inno Setup 6](https://jrsoftware.org/isinfo.php): `winget install JRSoftware.InnoSetup`):
 
 ```powershell
-.\build-installer.ps1 -Version 1.0.1      # output: publish\installer\shan-desktop-clock-setup-1.0.1.exe
+.\build-installer.ps1 -Version 1.0.1      # output: publish\installer\shan-clockmeter-setup-1.0.1.exe
 ```
 
-The installer script is [installer/DesktopClock.iss](installer/DesktopClock.iss). Silent install and uninstall work for scripting: `setup.exe /VERYSILENT /CURRENTUSER`, then `unins000.exe /VERYSILENT` from the install folder.
+The installer script is [installer/ClockMeter.iss](installer/ClockMeter.iss). Silent install and uninstall work for scripting: `setup.exe /VERYSILENT /CURRENTUSER`, then `unins000.exe /VERYSILENT` from the install folder.
 
 ### ClickOnce (alternative)
 
@@ -78,7 +78,7 @@ For a ClickOnce installer with a Start menu entry, desktop shortcut and automati
 .\publish-clickonce.ps1 -Version 1.0.0.0
 ```
 
-The output is in `publish\clickonce\app.publish\`; run `DesktopClock.application` there to install. ClickOnce requires Visual Studio's MSBuild (the script finds it automatically), so plain `dotnet publish` cannot produce it. The manifests are unsigned by default; sign them with your own certificate before distributing widely.
+The output is in `publish\clickonce\app.publish\`; run `ClockMeter.application` there to install. ClickOnce requires Visual Studio's MSBuild (the script finds it automatically), so plain `dotnet publish` cannot produce it. The manifests are unsigned by default; sign them with your own certificate before distributing widely.
 
 ## Network meter
 
@@ -90,7 +90,7 @@ Inspired by bandwidth monitors such as DU Meter, the clock can show your network
 - **Independent toggles**: show or hide the speed labels, the speed graph and the date separately.
 - **Fonts**: pick the font of the clock and of the labels (date and speeds) under *Fonts*; *More fonts...* opens the full Windows font picker.
 - **Refresh rate**: repaint the speed labels and graph every 1, 3 or 5 seconds (*Network meter > Refresh rate*). Longer intervals show the average speed over that period and use less CPU.
-- **Usage tracking**: bytes sent and received are totaled per day and kept for about 13 months in `%AppData%\DesktopClock\usage.json`.
+- **Usage tracking**: bytes sent and received are totaled per day and kept for about 13 months in `%AppData%\ClockMeter\usage.json`.
 - **Usage report**: tray menu > *Network usage...* shows today, this week and this month, plus a 31-day history table.
 - **Data limits**: set a daily and/or monthly limit in GB in the usage window. You get a notification at 80% and at 100%, once each.
 - **Adapter choice**: by default all physical adapters that are up are counted (virtual, VPN-tunnel and loopback adapters are skipped to avoid double counting). Pick a single adapter under *Network meter > Adapter*.
@@ -112,17 +112,17 @@ The speeds in these images come from a real download; the usage report uses gene
 
 The clock only repaints when something visible changes: once a minute with seconds off (the default), once a second with seconds on, and once per refresh interval for the speed labels and graph. Timers are aligned to the second boundary so the time and the speed update in one repaint, the adapter list is cached, and memory is trimmed after start-up and every 10 minutes.
 
-Measured on Windows 11 (4K display at 200% scaling), release build, three 20-second samples after a 15-second warm-up, CPU as a share of one core:
+Measured on Windows 11 (4K display at 200% scaling), release build, three 20-second samples after a 15-second warm-up, with each setting applied through a clean settings folder. CPU is a share of one core:
 
-| Build / setting | CPU (typical range) | Working set |
+| Setting | CPU (three samples) | Working set |
 | --- | --- | --- |
-| v1.0.2 (seconds on, meter on) | about 4% | about 166 MB |
-| Default (seconds off, meter on, 1 s refresh) | 0.8-1.5% | about 59 MB |
-| Refresh every 3 s | 1.3-2.2% | about 67 MB |
-| Refresh every 5 s | 0.3-2.3% (one 7% outlier) | 52-100 MB |
-| Clock only (meter hidden) | 0.6-1.7% (one 4.6% outlier) | about 76 MB |
+| Default (seconds off, labels and graph on, 1 s refresh) | 0.6-1.6% | about 56 MB |
+| Seconds on | 0.4-4.0% | about 89 MB |
+| Refresh every 3 s | 0.6-1.3% | about 57 MB |
+| Refresh every 5 s | 0.5-1.3% | about 55 MB |
+| Clock only (speed labels and graph off) | 0.2-0.4% | about 44 MB |
 
-These numbers are noisy because other processes compete for the machine, so treat them as rough. Each repaint of a transparent window has a fixed cost on high-resolution displays, which is why fewer repaints (seconds off, a longer refresh rate, graph off) is the main way to lower CPU use.
+These numbers are noisy because other processes compete for the machine, so treat them as rough. The clear differences are that the speed meter is the main cost (clock only is about a third of the default) and that a longer refresh interval trims the upper end a little. Each repaint of a transparent window has a fixed cost on high-resolution displays, so fewer repaints (seconds off, a longer refresh rate, graph off) is the way to lower CPU use.
 
 ## Usage
 
@@ -136,7 +136,9 @@ These numbers are noisy because other processes compete for the machine, so trea
 
 When locked, mouse clicks pass through the clock to the window beneath it, so use the tray icon to unlock.
 
-Settings are stored in `%AppData%\DesktopClock\settings.json`.
+Settings are stored in `%AppData%\ClockMeter\settings.json`.
+
+ClockMeter was previously called Desktop Clock. On first start it copies your old settings and usage history from `%AppData%\DesktopClock`, and the installer replaces the old program, shortcuts and startup entry, so upgrading keeps everything. To keep all data in one folder (portable use), set the `CLOCKMETER_DATA_DIR` environment variable to that folder.
 
 ## Project layout
 

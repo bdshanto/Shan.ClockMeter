@@ -6,7 +6,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 
-namespace DesktopClock
+namespace ClockMeter
 {
     public partial class MainWindow : Window
     {

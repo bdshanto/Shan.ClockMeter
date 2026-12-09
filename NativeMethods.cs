@@ -1,7 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 
-namespace DesktopClock
+namespace ClockMeter
 {
     public static class NativeMethods
     {

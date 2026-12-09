@@ -1,8 +1,8 @@
 <#
 .SYNOPSIS
-  Builds the Windows installer (Setup.exe) for Desktop Clock.
+  Builds the Windows installer (Setup.exe) for ClockMeter.
 .DESCRIPTION
-  Publishes the app as a small framework-dependent single-file exe (the installer downloads the .NET runtime when it is missing), then compiles installer\DesktopClock.iss
+  Publishes the app as a small framework-dependent single-file exe (the installer downloads the .NET runtime when it is missing), then compiles installer\ClockMeter.iss
   with Inno Setup. The installer registers the app in Programs and Features (with an uninstaller),
   adds a Start menu entry, and can add a desktop shortcut and start-with-Windows.
   Optionally signs the exe and the installer.
@@ -32,7 +32,7 @@ if (-not $iscc) { throw "Inno Setup not found. Install it with: winget install J
 $src = Join-Path $PSScriptRoot "publish\installer-src"
 if (Test-Path $src) { Remove-Item $src -Recurse -Force }
 
-dotnet publish DesktopClock.csproj `
+dotnet publish ClockMeter.csproj `
     --configuration Release `
     --runtime $Runtime `
     --self-contained false `
@@ -43,13 +43,13 @@ if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed" }
 
 $signing = $CertificatePath -ne ""
 if ($signing) {
-    & "$PSScriptRoot\scripts\sign.ps1" -Path "$src\DesktopClock.exe" -CertificatePath $CertificatePath -CertificatePassword $CertificatePassword
+    & "$PSScriptRoot\scripts\sign.ps1" -Path "$src\ClockMeter.exe" -CertificatePath $CertificatePath -CertificatePassword $CertificatePassword
 }
 
-& $iscc "installer\DesktopClock.iss" "/DMyAppVersion=$Version" "/DSourceDir=$src"
+& $iscc "installer\ClockMeter.iss" "/DMyAppVersion=$Version" "/DSourceDir=$src"
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup compile failed" }
 
-$setup = Join-Path $PSScriptRoot "publish\installer\shan-desktop-clock-setup-$Version.exe"
+$setup = Join-Path $PSScriptRoot "publish\installer\shan-clockmeter-setup-$Version.exe"
 if ($signing) {
     & "$PSScriptRoot\scripts\sign.ps1" -Path $setup -CertificatePath $CertificatePath -CertificatePassword $CertificatePassword
 }

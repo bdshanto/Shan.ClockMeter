@@ -4,7 +4,7 @@ using System.Windows;
 using System.Windows.Documents;
 using System.Windows.Media.Imaging;
 
-namespace DesktopClock
+namespace ClockMeter
 {
     public partial class AboutWindow : Window
     {

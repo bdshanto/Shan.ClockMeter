@@ -4,7 +4,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Threading;
 
-namespace DesktopClock
+namespace ClockMeter
 {
     public partial class UsageWindow : Window
     {

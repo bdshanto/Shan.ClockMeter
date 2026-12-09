@@ -1,7 +1,7 @@
-<Window x:Class="DesktopClock.MainWindow"
+<Window x:Class="ClockMeter.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Desktop Clock" WindowStyle="None" AllowsTransparency="True"
+        Title="ClockMeter" WindowStyle="None" AllowsTransparency="True"
         Background="Transparent" Topmost="True" ShowInTaskbar="False"
         ResizeMode="CanResizeWithGrip" Width="300" Height="110" MinWidth="120" MinHeight="40">
     <Window.Resources>

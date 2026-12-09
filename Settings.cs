@@ -3,7 +3,7 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace DesktopClock
+namespace ClockMeter
 {
     public enum SpeedLabelPlacement { Below, Beside }
 
@@ -41,9 +41,7 @@ namespace DesktopClock
         public double DailyLimitGb { get; set; } = 0;        // 0 = no limit
         public double MonthlyLimitGb { get; set; } = 0;
 
-        private static string FilePath => Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "DesktopClock", "settings.json");
+        private static string FilePath => Path.Combine(AppPaths.Dir, "settings.json");
 
         public static Settings Load()
         {

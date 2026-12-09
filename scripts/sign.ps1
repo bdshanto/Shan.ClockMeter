@@ -2,7 +2,7 @@
 .SYNOPSIS
   Digitally signs a file (Authenticode, SHA-256, with a trusted timestamp) and verifies the result.
 .EXAMPLE
-  .\scripts\sign.ps1 -Path publish\win-x64\DesktopClock.exe -CertificatePath codesign.pfx -CertificatePassword "..."
+  .\scripts\sign.ps1 -Path publish\win-x64\ClockMeter.exe -CertificatePath codesign.pfx -CertificatePassword "..."
 #>
 param(
     [Parameter(Mandatory)][string]$Path,

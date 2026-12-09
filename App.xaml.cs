@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using System.Windows;
 
-namespace DesktopClock
+namespace ClockMeter
 {
     public partial class App : System.Windows.Application
     {
@@ -14,10 +14,15 @@ namespace DesktopClock
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
-            _mutex = new Mutex(true, "DesktopClock.SingleInstance", out bool isNew);
+            _mutex = new Mutex(true, "ClockMeter.SingleInstance", out bool isNew);
             if (!isNew) { Shutdown(); return; }
 
             var settings = Settings.Load();
+            // Not in portable/test mode (CLOCKMETER_DATA_DIR), which must not touch the registry or shortcuts.
+            if (Environment.GetEnvironmentVariable("CLOCKMETER_DATA_DIR") == null)
+            {
+                try { Autostart.MigrateLegacy(); Shortcuts.MigrateLegacy(); } catch { }
+            }
 
             // First run: show the MIT License and continue only once it is accepted.
             if (!settings.LicenseAccepted)
@@ -33,7 +38,7 @@ namespace DesktopClock
                 try
                 {
                     string? exe = Environment.ProcessPath;
-                    if (exe != null && string.Equals(System.IO.Path.GetFileName(exe), "DesktopClock.exe", StringComparison.OrdinalIgnoreCase))
+                    if (exe != null && string.Equals(System.IO.Path.GetFileName(exe), "ClockMeter.exe", StringComparison.OrdinalIgnoreCase))
                         Autostart.Set(true);
                 }
                 catch { }
