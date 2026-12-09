@@ -54,7 +54,7 @@ jobs:
         run: |
           $settings = Join-Path $env:RUNNER_TEMP "smoke-appdata"
           New-Item -ItemType Directory -Force (Join-Path $settings "DesktopClock") | Out-Null
-          '{"LicenseAccepted": true}' | Set-Content (Join-Path $settings "DesktopClock\settings.json")
+          '{"LicenseAccepted": true, "AutostartDefaultApplied": true}' | Set-Content (Join-Path $settings "DesktopClock\settings.json")
           $env:APPDATA = $settings
           $p = Start-Process -FilePath "publish\DesktopClock.exe" -PassThru
           Start-Sleep -Seconds 10

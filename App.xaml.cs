@@ -1,3 +1,4 @@
+using System;
 using System.Threading;
 using System.Windows;
 
@@ -23,6 +24,20 @@ namespace DesktopClock
             {
                 if (new LicenseWindow().ShowDialog() != true) { Shutdown(); return; }
                 settings.LicenseAccepted = true;
+                settings.Save();
+            }
+
+            // "Start with Windows" is on by default: switch it on once, then leave it to the user's choice.
+            if (!settings.AutostartDefaultApplied)
+            {
+                try
+                {
+                    string? exe = Environment.ProcessPath;
+                    if (exe != null && string.Equals(System.IO.Path.GetFileName(exe), "DesktopClock.exe", StringComparison.OrdinalIgnoreCase))
+                        Autostart.Set(true);
+                }
+                catch { }
+                settings.AutostartDefaultApplied = true;
                 settings.Save();
             }
 

@@ -11,7 +11,7 @@ A lightweight, always-on-top digital clock for Windows, built with C# and WPF.
 - **Movable and resizable** while unlocked; **click-through** when locked
 - **Customizable**: 12/24-hour, seconds, date, size, color, opacity
 - **Remembers** its position, size and settings
-- **Start with Windows** option
+- **Start with Windows**, on by default (turn it off from the tray menu)
 - **Desktop and Start menu shortcuts** you can add or remove from the tray menu
 - **Network meter**: live download and upload speed with a graph, daily/weekly/monthly usage reports, and data-limit alerts
 
@@ -51,7 +51,7 @@ Releases include `shan-desktop-clock-setup-<version>.exe`, a setup wizard that:
 
 - shows the MIT License and asks you to accept it
 - installs per user by default (no admin prompt), or for all users if you choose
-- adds a Start menu entry, with optional desktop shortcut and start-with-Windows
+- adds a Start menu entry and a desktop shortcut, and starts with Windows (all three are checkboxes you can untick)
 - registers the app in **Settings > Apps > Installed apps** (Programs and Features) with an **Uninstall** button; uninstalling removes the files and shortcuts and offers to delete your settings
 
 To build it yourself (requires [Inno Setup 6](https://jrsoftware.org/isinfo.php): `winget install JRSoftware.InnoSetup`):
@@ -76,7 +76,7 @@ The output is in `publish\clickonce\app.publish\`; run `DesktopClock.application
 
 Inspired by bandwidth monitors such as DU Meter, the clock can show your network activity under the time:
 
-- **Live speed**: current download (cyan) and upload (orange) speed, plus a 60-second graph. Switch between bytes (MB/s) and bits (Mbps) in the tray menu.
+- **Live speed**: current download (cyan) and upload (orange) speed under the date, with a 60-second graph drawn as the clock's background. Switch between bytes (MB/s) and bits (Mbps) in the tray menu.
 - **Usage tracking**: bytes sent and received are totaled per day and kept for about 13 months in `%AppData%\DesktopClock\usage.json`.
 - **Usage report**: tray menu > *Network usage...* shows today, this week and this month, plus a 31-day history table.
 - **Data limits**: set a daily and/or monthly limit in GB in the usage window. You get a notification at 80% and at 100%, once each.

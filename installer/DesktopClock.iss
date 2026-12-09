@@ -51,7 +51,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription: "Shortcuts:"
-Name: "startup"; Description: "Start {#MyAppName} when I sign in to Windows"; GroupDescription: "Startup:"; Flags: unchecked
+Name: "startup"; Description: "Start {#MyAppName} when I sign in to Windows"; GroupDescription: "Startup:"
 
 [Files]
 Source: "{#SourceDir}\{#MyAppExe}"; DestDir: "{app}"; Flags: ignoreversion
@@ -86,7 +86,8 @@ begin
     if not FileExists(SettingsFile) then
     begin
       ForceDirectories(ExtractFilePath(SettingsFile));
-      SaveStringToFile(SettingsFile, '{"LicenseAccepted": true}', False);
+      // AutostartDefaultApplied: the wizard's startup checkbox already decided this, so the app must not override it.
+      SaveStringToFile(SettingsFile, '{"LicenseAccepted": true, "AutostartDefaultApplied": true}', False);
     end;
   end;
 end;
