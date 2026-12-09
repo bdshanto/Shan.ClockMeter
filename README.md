@@ -1,0 +1,64 @@
+# Desktop Clock
+
+A lightweight, always-on-top digital clock for Windows, built with C# and WPF.
+
+- **Always on top** of other windows, with no taskbar button and no focus stealing
+- **Drop shadow** text on a transparent background, readable on any wallpaper
+- **Movable and resizable** while unlocked; **click-through** when locked
+- **Customizable**: 12/24-hour, seconds, date, size, color, opacity
+- **Remembers** its position, size and settings
+- **Start with Windows** option
+
+## Requirements
+
+- Windows 10 or 11
+- [.NET SDK](https://dotnet.microsoft.com/download) matching the target framework in `DesktopClock.csproj` (currently `net11.0-windows`)
+
+## Run
+
+```powershell
+git clone https://github.com/bdshanto/DesktopClock.git
+cd DesktopClock
+dotnet run
+```
+
+## Build a standalone executable
+
+```powershell
+dotnet publish -c Release -r win-x64 --self-contained false
+```
+
+The output is in `bin\Release\<framework>\win-x64\publish\`.
+
+## Usage
+
+| Action | How |
+| --- | --- |
+| Move | Drag the clock (unlocked) |
+| Resize | Drag the bottom-right grip, or scroll the mouse wheel over the clock (unlocked) |
+| Open settings | Right-click the clock (unlocked) or the tray icon (always) |
+| Lock / unlock | Tray menu → *Lock position* / *Unlock position* |
+| Exit | Tray menu → *Exit* |
+
+When locked, mouse clicks pass through the clock to the window beneath it, so use the tray icon to unlock.
+
+Settings are stored in `%AppData%\DesktopClock\settings.json`.
+
+## Project layout
+
+| File | Purpose |
+| --- | --- |
+| `App.xaml.cs` | Startup, single-instance guard |
+| `MainWindow.xaml(.cs)` | Clock window, dragging, resizing, rendering |
+| `TrayIcon.cs` | Tray icon and settings menu |
+| `Settings.cs` | Load/save JSON settings |
+| `NativeMethods.cs` | Win32 calls for click-through and topmost |
+| `Autostart.cs` | Start-with-Windows registry entry |
+
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). To report a vulnerability, see [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE)
