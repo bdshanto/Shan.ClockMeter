@@ -34,6 +34,15 @@ dotnet publish -c Release -r win-x64 --self-contained false
 
 The output is in `bin\Release\<framework>\win-x64\publish\`.
 
+Or use the bundled helpers, which produce a self-contained single-file exe in `publish\win-x64\`:
+
+```powershell
+.\publish.ps1                       # exe + zip in .\publish (add -FrameworkDependent for a small build)
+dotnet publish -p:PublishProfile=win-x64
+```
+
+In Visual Studio, use *Build > Publish* and pick the `win-x64` profile.
+
 ## Usage
 
 | Action | How |
