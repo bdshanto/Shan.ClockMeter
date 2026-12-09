@@ -12,6 +12,9 @@
 
         <Separator Margin="0,16,0,12"/>
 
+        <Ellipse Width="84" Height="84" HorizontalAlignment="Center" Stroke="#FF00B8D4" StrokeThickness="2" Margin="0,0,0,8">
+            <Ellipse.Fill><ImageBrush x:Name="PhotoBrush" Stretch="UniformToFill"/></Ellipse.Fill>
+        </Ellipse>
         <TextBlock Text="Developed by" Foreground="#FF666666" HorizontalAlignment="Center"/>
         <TextBlock x:Name="DevText" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,2,0,8"/>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">

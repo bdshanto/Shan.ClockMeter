@@ -30,6 +30,15 @@ namespace DesktopClock
                 Logo.Source = best;
             }
             catch { /* the logo is decoration only */ }
+
+            try
+            {
+                using var p = typeof(AboutWindow).Assembly.GetManifestResourceStream("developer.jpg")!;
+                var img = new BitmapImage();
+                img.BeginInit(); img.CacheOption = BitmapCacheOption.OnLoad; img.StreamSource = p; img.EndInit(); img.Freeze();
+                PhotoBrush.ImageSource = img;
+            }
+            catch { /* the photo is decoration only */ }
         }
 
         private void Link_Click(object sender, RoutedEventArgs e)
