@@ -125,29 +125,12 @@ namespace DesktopClock
             _s.NetworkAdapterId = id; _s.Save(); _net.ResetBaseline();
         }
 
-        [System.Runtime.InteropServices.DllImport("user32.dll")]
-        private static extern bool DestroyIcon(IntPtr handle);
-
-        // Draws a small analog clock face so the tray icon looks like a clock at any DPI.
+        // The tray icon is the same clock-face icon embedded in the exe (assets\app.ico),
+        // picked at the size the notification area uses on this display.
         private static Icon CreateClockIcon()
         {
-            const int size = 64;
-            using var bmp = new Bitmap(size, size);
-            using (var g = Graphics.FromImage(bmp))
-            {
-                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-                g.Clear(Color.Transparent);
-                using var face = new SolidBrush(Color.FromArgb(255, 24, 34, 54));
-                using var rim = new Pen(Color.FromArgb(255, 0, 229, 255), 5);
-                g.FillEllipse(face, 3, 3, size - 6, size - 6);
-                g.DrawEllipse(rim, 3, 3, size - 6, size - 6);
-                using var hand = new Pen(Color.White, 5) { StartCap = System.Drawing.Drawing2D.LineCap.Round, EndCap = System.Drawing.Drawing2D.LineCap.Round };
-                g.DrawLine(hand, 32, 32, 32, 14);   // minute hand
-                g.DrawLine(hand, 32, 32, 44, 38);   // hour hand
-            }
-            IntPtr h = bmp.GetHicon();
-            try { return (Icon)Icon.FromHandle(h).Clone(); }
-            finally { DestroyIcon(h); }
+            using var stream = typeof(TrayIcon).Assembly.GetManifestResourceStream("app.ico")!;
+            return new Icon(stream, SystemInformation.SmallIconSize);
         }
 
         private void ToggleShortcut(ShortcutLocation where)

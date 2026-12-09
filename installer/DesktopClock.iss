@@ -39,6 +39,9 @@ OutputBaseFilename=shan-desktop-clock-setup-{#MyAppVersion}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+SetupIconFile=..\assets\app.ico
+WizardImageFile=wizard-large-164.bmp,wizard-large-192.bmp,wizard-large-246.bmp,wizard-large-328.bmp
+WizardSmallImageFile=wizard-small-55.bmp,wizard-small-64.bmp,wizard-small-80.bmp,wizard-small-110.bmp
 ; Shown in Settings > Apps > Installed apps and Programs and Features.
 UninstallDisplayName={#MyAppName}
 UninstallDisplayIcon={app}\{#MyAppExe}
@@ -49,9 +52,9 @@ RestartApplications=no
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
-[Tasks]
-Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription: "Shortcuts:"
-Name: "startup"; Description: "Start {#MyAppName} when I sign in to Windows"; GroupDescription: "Startup:"
+; The optional extras (desktop shortcut, start with Windows) are asked on a custom page with standard
+; Windows checkboxes (see [Code]); the built-in task list draws its own checkboxes, which can render
+; clipped on some high-DPI setups.
 
 [Files]
 Source: "{#SourceDir}\{#MyAppExe}"; DestDir: "{app}"; Flags: ignoreversion
@@ -60,11 +63,11 @@ Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 [Icons]
 ; Names match the shortcuts the app's own tray menu creates, so they are never duplicated.
 Name: "{autoprograms}\Desktop Clock"; Filename: "{app}\{#MyAppExe}"; Comment: "Always-on-top desktop digital clock"
-Name: "{autodesktop}\Desktop Clock"; Filename: "{app}\{#MyAppExe}"; Tasks: desktopicon
+Name: "{autodesktop}\Desktop Clock"; Filename: "{app}\{#MyAppExe}"; Check: WantDesktopIcon
 
 [Registry]
 ; Same value the app's "Start with Windows" menu item uses.
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "DesktopClock"; ValueData: """{app}\{#MyAppExe}"""; Tasks: startup; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "DesktopClock"; ValueData: """{app}\{#MyAppExe}"""; Check: WantStartup; Flags: uninsdeletevalue
 
 [Run]
 Filename: "{app}\{#MyAppExe}"; Description: "Launch {#MyAppName}"; Flags: nowait postinstall skipifsilent
@@ -75,6 +78,54 @@ Type: files; Name: "{autodesktop}\Desktop Clock.lnk"
 Type: files; Name: "{autoprograms}\Desktop Clock.lnk"
 
 [Code]
+var
+  OptionsPage: TWizardPage;
+  DesktopIconBox, StartupBox: TNewCheckBox;
+
+procedure InitializeWizard;
+var
+  Heading: TNewStaticText;
+begin
+  OptionsPage := CreateCustomPage(wpSelectDir, 'Additional Tasks', 'Which additional tasks should be performed?');
+
+  Heading := TNewStaticText.Create(OptionsPage);
+  Heading.Parent := OptionsPage.Surface;
+  Heading.Caption := 'Select the additional tasks you would like Setup to perform, then click Next.';
+  Heading.AutoSize := False;
+  Heading.WordWrap := True;
+  Heading.Left := 0;
+  Heading.Top := 0;
+  Heading.Width := OptionsPage.SurfaceWidth;
+  Heading.Height := ScaleY(32);
+
+  DesktopIconBox := TNewCheckBox.Create(OptionsPage);
+  DesktopIconBox.Parent := OptionsPage.Surface;
+  DesktopIconBox.Caption := 'Create a &desktop shortcut';
+  DesktopIconBox.Checked := True;
+  DesktopIconBox.Left := 0;
+  DesktopIconBox.Top := Heading.Top + Heading.Height + ScaleY(8);
+  DesktopIconBox.Width := OptionsPage.SurfaceWidth;
+  DesktopIconBox.Height := ScaleY(22);
+
+  StartupBox := TNewCheckBox.Create(OptionsPage);
+  StartupBox.Parent := OptionsPage.Surface;
+  StartupBox.Caption := 'Start {#MyAppName} when I sign in to &Windows';
+  StartupBox.Checked := True;
+  StartupBox.Left := 0;
+  StartupBox.Top := DesktopIconBox.Top + DesktopIconBox.Height + ScaleY(8);
+  StartupBox.Width := OptionsPage.SurfaceWidth;
+  StartupBox.Height := ScaleY(22);
+end;
+
+function WantDesktopIcon: Boolean;
+begin
+  Result := DesktopIconBox.Checked;
+end;
+
+function WantStartup: Boolean;
+begin
+  Result := StartupBox.Checked;
+end;
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   SettingsFile: String;
