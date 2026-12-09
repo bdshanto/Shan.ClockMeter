@@ -26,6 +26,7 @@ dotnet publish DesktopClock.csproj `
     --self-contained $selfContained `
     -p:PublishSingleFile=true `
     -p:IncludeNativeLibrariesForSelfExtract=true `
+    -p:EnableCompressionInSingleFile=$(if ($FrameworkDependent) {'false'} else {'true'}) `
     -p:DebugType=none `
     --output $out
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed" }
