@@ -15,6 +15,15 @@ namespace DesktopClock
             if (!isNew) { Shutdown(); return; }
 
             var settings = Settings.Load();
+
+            // First run: show the MIT License and continue only once it is accepted.
+            if (!settings.LicenseAccepted)
+            {
+                if (new LicenseWindow().ShowDialog() != true) { Shutdown(); return; }
+                settings.LicenseAccepted = true;
+                settings.Save();
+            }
+
             var window = new MainWindow(settings);
             _tray = new TrayIcon(settings, window);
             window.Show();

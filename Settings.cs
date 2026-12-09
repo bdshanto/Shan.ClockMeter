@@ -8,6 +8,7 @@ namespace DesktopClock
     {
         public double Left { get; set; } = double.NaN;
         public double Top { get; set; } = double.NaN;
+        public bool LicenseAccepted { get; set; } = false;
         public bool Locked { get; set; } = false;
         public bool Use24Hour { get; set; } = false;
         public bool ShowSeconds { get; set; } = true;
