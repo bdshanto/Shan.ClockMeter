@@ -69,8 +69,8 @@ Name: "{autodesktop}\Desktop Clock"; Filename: "{app}\{#MyAppExe}"; Check: WantD
 ; Same value the app's "Start with Windows" menu item uses.
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "DesktopClock"; ValueData: """{app}\{#MyAppExe}"""; Check: WantStartup; Flags: uninsdeletevalue
 
-[Run]
-Filename: "{app}\{#MyAppExe}"; Description: "Launch {#MyAppName}"; Flags: nowait postinstall skipifsilent
+; "Launch the app" is a standard checkbox on the finish page, added in [Code]
+; (the built-in postinstall checkbox uses the same owner-drawn list as the task list).
 
 [UninstallDelete]
 ; Remove shortcuts the app may have created itself from its tray menu.
@@ -80,7 +80,7 @@ Type: files; Name: "{autoprograms}\Desktop Clock.lnk"
 [Code]
 var
   OptionsPage: TWizardPage;
-  DesktopIconBox, StartupBox: TNewCheckBox;
+  DesktopIconBox, StartupBox, LaunchBox: TNewCheckBox;
 
 procedure InitializeWizard;
 var
@@ -117,6 +117,24 @@ begin
   StartupBox.Height := ScaleY(22);
 end;
 
+procedure CurPageChanged(CurPageID: Integer);
+begin
+  if CurPageID = wpFinished then
+  begin
+    if LaunchBox = nil then
+    begin
+      LaunchBox := TNewCheckBox.Create(WizardForm);
+      LaunchBox.Parent := WizardForm.FinishedPage;
+      LaunchBox.Caption := 'Launch {#MyAppName}';
+      LaunchBox.Checked := True;
+      LaunchBox.Left := WizardForm.FinishedLabel.Left;
+      LaunchBox.Top := WizardForm.FinishedLabel.Top + WizardForm.FinishedLabel.Height + ScaleY(24);
+      LaunchBox.Width := WizardForm.FinishedLabel.Width;
+      LaunchBox.Height := ScaleY(22);
+    end;
+  end;
+end;
+
 function WantDesktopIcon: Boolean;
 begin
   Result := DesktopIconBox.Checked;
@@ -129,7 +147,11 @@ end;
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   SettingsFile: String;
+  ResultCode: Integer;
 begin
+  if (CurStep = ssDone) and (LaunchBox <> nil) and LaunchBox.Checked and not WizardSilent then
+    ExecAsOriginalUser(ExpandConstant('{app}\{#MyAppExe}'), '', '', SW_SHOW, ewNoWait, ResultCode);
+
   // The wizard already required accepting the MIT License, so skip the app's first-run license prompt.
   if CurStep = ssPostInstall then
   begin
