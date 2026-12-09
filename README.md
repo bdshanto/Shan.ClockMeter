@@ -61,6 +61,16 @@ To build it yourself (requires [Inno Setup 6](https://jrsoftware.org/isinfo.php)
 
 The installer script is [installer/DesktopClock.iss](installer/DesktopClock.iss). Silent install and uninstall work for scripting: `setup.exe /VERYSILENT /CURRENTUSER`, then `unins000.exe /VERYSILENT` from the install folder.
 
+### ClickOnce (alternative)
+
+For a ClickOnce installer with a Start menu entry, desktop shortcut and automatic updates:
+
+```powershell
+.\publish-clickonce.ps1 -Version 1.0.0.0
+```
+
+The output is in `publish\clickonce\app.publish\`; run `DesktopClock.application` there to install. ClickOnce requires Visual Studio's MSBuild (the script finds it automatically), so plain `dotnet publish` cannot produce it. The manifests are unsigned by default; sign them with your own certificate before distributing widely.
+
 ## Usage
 
 | Action | How |
