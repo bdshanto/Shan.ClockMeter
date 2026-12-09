@@ -4,34 +4,39 @@
         Title="Desktop Clock" WindowStyle="None" AllowsTransparency="True"
         Background="Transparent" Topmost="True" ShowInTaskbar="False"
         ResizeMode="CanResizeWithGrip" Width="300" Height="110" MinWidth="120" MinHeight="40">
-    <Border x:Name="Frame" Padding="14,6" CornerRadius="8" BorderThickness="1" BorderBrush="Transparent"
+    <Border x:Name="Frame" Padding="0" CornerRadius="8" BorderThickness="1" BorderBrush="Transparent"
             Background="#01000000">
-        <Viewbox Stretch="Uniform"><StackPanel>
-            <TextBlock x:Name="TimeText" FontFamily="Consolas" FontSize="48" FontWeight="Bold" HorizontalAlignment="Center">
-                <TextBlock.Effect>
-                    <DropShadowEffect Color="Black" ShadowDepth="3" Direction="315" BlurRadius="8" Opacity="0.9"/>
-                </TextBlock.Effect>
-            </TextBlock>
-            <TextBlock x:Name="DateText" FontFamily="Segoe UI" FontSize="16" HorizontalAlignment="Center">
-                <TextBlock.Effect>
-                    <DropShadowEffect Color="Black" ShadowDepth="2" Direction="315" BlurRadius="5" Opacity="0.9"/>
-                </TextBlock.Effect>
-            </TextBlock>
-            <StackPanel x:Name="NetPanel" Margin="0,6,0,0">
-                <TextBlock x:Name="NetText" FontFamily="Segoe UI" FontSize="16" HorizontalAlignment="Center">
-                    <TextBlock.Effect>
-                        <DropShadowEffect Color="Black" ShadowDepth="2" Direction="315" BlurRadius="5" Opacity="0.9"/>
-                    </TextBlock.Effect>
-                    <Run x:Name="DownRun" Foreground="#00E5FF"/><Run Text="    "/><Run x:Name="UpRun" Foreground="#FF9800"/>
-                </TextBlock>
-                <Border Margin="0,4,0,0" HorizontalAlignment="Center" CornerRadius="3" Background="#22FFFFFF"
-                        BorderBrush="#33FFFFFF" BorderThickness="1">
-                    <Canvas x:Name="Graph" Width="240" Height="34" ClipToBounds="True">
-                        <Polyline x:Name="DownLine" Stroke="#00E5FF" StrokeThickness="1.6" StrokeLineJoin="Round"/>
-                        <Polyline x:Name="UpLine" Stroke="#FF9800" StrokeThickness="1.6" StrokeLineJoin="Round"/>
-                    </Canvas>
-                </Border>
-            </StackPanel>
-        </StackPanel></Viewbox>
+        <Grid>
+            <!-- Network graph: fills the whole clock, behind the text -->
+            <Canvas x:Name="Graph" IsHitTestVisible="False" SnapsToDevicePixels="False">
+                <Polygon x:Name="DownFill" Fill="#3300E5FF"/>
+                <Polygon x:Name="UpFill" Fill="#33FF9800"/>
+                <Polyline x:Name="DownLine" Stroke="#B300E5FF" StrokeThickness="1.5" StrokeLineJoin="Round"/>
+                <Polyline x:Name="UpLine" Stroke="#B3FF9800" StrokeThickness="1.5" StrokeLineJoin="Round"/>
+            </Canvas>
+
+            <Viewbox x:Name="ClockView" Stretch="Uniform" Margin="14,6">
+                <StackPanel>
+                    <TextBlock x:Name="TimeText" FontFamily="Consolas" FontSize="48" FontWeight="Bold" HorizontalAlignment="Center">
+                        <TextBlock.Effect>
+                            <DropShadowEffect Color="Black" ShadowDepth="3" Direction="315" BlurRadius="8" Opacity="0.9"/>
+                        </TextBlock.Effect>
+                    </TextBlock>
+                    <TextBlock x:Name="DateText" FontFamily="Segoe UI" FontSize="16" HorizontalAlignment="Center">
+                        <TextBlock.Effect>
+                            <DropShadowEffect Color="Black" ShadowDepth="2" Direction="315" BlurRadius="5" Opacity="0.9"/>
+                        </TextBlock.Effect>
+                    </TextBlock>
+                    <StackPanel x:Name="NetPanel" Margin="0,6,0,0">
+                        <TextBlock x:Name="NetText" FontFamily="Segoe UI" FontSize="16" HorizontalAlignment="Center">
+                            <TextBlock.Effect>
+                                <DropShadowEffect Color="Black" ShadowDepth="2" Direction="315" BlurRadius="5" Opacity="0.9"/>
+                            </TextBlock.Effect>
+                            <Run x:Name="DownRun" Foreground="#00E5FF"/><Run Text="    "/><Run x:Name="UpRun" Foreground="#FF9800"/>
+                        </TextBlock>
+                    </StackPanel>
+                </StackPanel>
+            </Viewbox>
+        </Grid>
     </Border>
 </Window>

@@ -56,6 +56,7 @@ namespace DesktopClock
             MouseRightButtonUp += (_, _) => { if (!_s.Locked) RequestMenu?.Invoke(); };
             Closing += (_, _) => _s.Save();
 
+            Graph.SizeChanged += (_, _) => DrawGraph();
             if (_net != null) _net.Updated += UpdateNet;
         }
 
@@ -71,34 +72,56 @@ namespace DesktopClock
             DrawGraph();
         }
 
-        // Both lines share one scale (at least 10 KB/s) so up and down can be compared.
+        // The graph is the clock's background: it fills the whole window, and both lines
+        // share one scale (at least 10 KB/s) so upload and download can be compared.
         private void DrawGraph()
         {
+            double w = Graph.ActualWidth, h = Graph.ActualHeight;
+            if (w < 2 || h < 2) return;
+            Graph.Clip = new RectangleGeometry(new Rect(0, 0, w, h), 7, 7);
+
             double max = 10 * 1024;
             foreach (var v in _downHistory) max = Math.Max(max, v);
             foreach (var v in _upHistory) max = Math.Max(max, v);
-            double w = Graph.Width, h = Graph.Height - 2;
-            var downPts = new PointCollection(); var upPts = new PointCollection();
-            int n = _downHistory.Count, i = 0;
+
             var d = _downHistory.ToArray(); var u = _upHistory.ToArray();
-            for (; i < n; i++)
+            int n = d.Length;
+            double top = h * 0.12, usable = h - top - 2;   // headroom so peaks do not touch the edge
+            double step = w / (GraphPoints - 1);
+
+            var downLine = new PointCollection(); var upLine = new PointCollection();
+            for (int i = 0; i < n; i++)
             {
-                double x = w - (n - 1 - i) * (w / (GraphPoints - 1));
-                downPts.Add(new Point(x, 1 + h - d[i] / max * h));
-                upPts.Add(new Point(x, 1 + h - u[i] / max * h));
+                double x = w - (n - 1 - i) * step;
+                downLine.Add(new Point(x, top + usable - d[i] / max * usable));
+                upLine.Add(new Point(x, top + usable - u[i] / max * usable));
             }
-            DownLine.Points = downPts; UpLine.Points = upPts;
+            DownLine.Points = downLine; UpLine.Points = upLine;
+            DownFill.Points = Area(downLine, h); UpFill.Points = Area(upLine, h);
+        }
+
+        // Close a line into a filled shape that sits on the bottom edge.
+        private static PointCollection Area(PointCollection line, double height)
+        {
+            var area = new PointCollection();
+            if (line.Count == 0) return area;
+            area.Add(new Point(line[0].X, height));
+            foreach (var p in line) area.Add(p);
+            area.Add(new Point(line[line.Count - 1].X, height));
+            return area;
         }
 
         // Keep the window's aspect ratio matching its content after rows are shown or hidden.
         public void RefitHeight()
         {
-            if (Content is not Border border || border.Child is not Viewbox vb || vb.Child is not FrameworkElement el) return;
+            if (ClockView.Child is not FrameworkElement el) return;
+            UpdateLayout();   // apply pending text changes first, or the measurement below can be stale
             el.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
             var d = el.DesiredSize;
             if (d.Width <= 0) return;
-            double innerW = Math.Max(1, Width - border.Padding.Left - border.Padding.Right - 2);
-            Height = Math.Max(40, innerW * d.Height / d.Width + border.Padding.Top + border.Padding.Bottom + 2);
+            var m = ClockView.Margin;
+            double innerW = Math.Max(1, Width - m.Left - m.Right - 2);
+            Height = Math.Max(40, innerW * d.Height / d.Width + m.Top + m.Bottom + 2);
         }
 
         public void ApplyAppearance()
@@ -110,6 +133,7 @@ namespace DesktopClock
             TimeText.Foreground = brush; DateText.Foreground = brush;
             DateText.Visibility = _s.ShowDate ? Visibility.Visible : Visibility.Collapsed;
             NetPanel.Visibility = _s.ShowNetwork ? Visibility.Visible : Visibility.Collapsed;
+            Graph.Visibility = _s.ShowNetwork ? Visibility.Visible : Visibility.Collapsed;
             Opacity = _s.Opacity;
             ResizeMode = _s.Locked ? ResizeMode.NoResize : ResizeMode.CanResizeWithGrip;
             Frame.BorderBrush = _s.Locked ? Brushes.Transparent : new SolidColorBrush(Color.FromArgb(160, 255, 255, 255));
