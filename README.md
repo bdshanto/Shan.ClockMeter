@@ -4,16 +4,17 @@ A lightweight, always-on-top digital clock for Windows, built with C# and WPF.
 
 ![Desktop Clock screenshot](docs/screenshot.png)
 
-*The clock while unlocked, with the network meter; the outline disappears once it is locked.*
+*The clock while unlocked, with download on the left and upload on the right of the date; the outline disappears once it is locked.*
 
 - **Always on top** of other windows, with no taskbar button and no focus stealing
 - **Drop shadow** text on a transparent background, readable on any wallpaper
 - **Movable and resizable** while unlocked; **click-through** when locked
-- **Customizable**: 12/24-hour, seconds, date, size, color, opacity
+- **Customizable**: 12/24-hour, seconds (off by default), date, size, color, opacity, and separate fonts for the clock and the labels
 - **Remembers** its position, size and settings
 - **Start with Windows**, on by default (turn it off from the tray menu)
 - **Desktop and Start menu shortcuts** you can add or remove from the tray menu
-- **Network meter**: live download and upload speed with a graph, daily/weekly/monthly usage reports, and data-limit alerts
+- **Network meter**: live download and upload speed with a graph, daily/weekly/monthly usage reports, and data-limit alerts; speed labels, graph and date can each be switched on or off
+- **Light on resources**: about 1-2% of one CPU core and roughly 55-80 MB of memory in typical use (see [Performance](#performance))
 
 ## Requirements
 
@@ -76,14 +77,44 @@ The output is in `publish\clickonce\app.publish\`; run `DesktopClock.application
 
 Inspired by bandwidth monitors such as DU Meter, the clock can show your network activity under the time:
 
-- **Live speed**: current download (cyan) and upload (orange) speed under the date, with a 60-second graph drawn as the clock's background. Switch between bytes (MB/s) and bits (Mbps) in the tray menu.
+- **Live speed**: current download (cyan) and upload (orange) speed, with a 60-second graph drawn as the clock's background. Switch between bytes (MB/s) and bits (Mbps) in the tray menu.
+- **Label position**: *Below the date, centered*, or *Beside the date* with download on the left and upload on the right.
+- **Independent toggles**: show or hide the speed labels, the speed graph and the date separately.
+- **Fonts**: pick the font of the clock and of the labels (date and speeds) under *Fonts*; *More fonts...* opens the full Windows font picker.
+- **Refresh rate**: repaint the speed labels and graph every 1, 3 or 5 seconds (*Network meter > Refresh rate*). Longer intervals show the average speed over that period and use less CPU.
 - **Usage tracking**: bytes sent and received are totaled per day and kept for about 13 months in `%AppData%\DesktopClock\usage.json`.
 - **Usage report**: tray menu > *Network usage...* shows today, this week and this month, plus a 31-day history table.
 - **Data limits**: set a daily and/or monthly limit in GB in the usage window. You get a notification at 80% and at 100%, once each.
 - **Adapter choice**: by default all physical adapters that are up are counted (virtual, VPN-tunnel and loopback adapters are skipped to avoid double counting). Pick a single adapter under *Network meter > Adapter*.
 - The tray icon tooltip also shows the live speed.
 
-Turn the display off with *Network meter > Show network speed and graph*; usage is still recorded. Totals count network-adapter traffic at the interface level, so they can differ slightly from your ISP's figures.
+Turn the labels and graph off under *Network meter*; usage is still recorded. Totals count network-adapter traffic at the interface level, so they can differ slightly from your ISP's figures.
+
+### Screenshots
+
+| | |
+| --- | --- |
+| ![Labels below the date](docs/screenshots/clock_default.png)<br>Labels below the date | ![Labels beside the date](docs/screenshots/clock_beside.png)<br>Labels beside the date |
+| ![Seconds and custom fonts](docs/screenshots/clock_seconds_fonts.png)<br>Seconds on, custom fonts and color | ![Labels without graph](docs/screenshots/clock_labels_only.png)<br>Speed labels only, no graph |
+| ![Clock only](docs/screenshots/clock_only.png)<br>Clock only, meter hidden | ![Usage report](docs/screenshots/usage.png)<br>Usage report (sample data) |
+
+The speeds in these images come from a real download; the usage report uses generated sample numbers.
+
+## Performance
+
+The clock only repaints when something visible changes: once a minute with seconds off (the default), once a second with seconds on, and once per refresh interval for the speed labels and graph. Timers are aligned to the second boundary so the time and the speed update in one repaint, the adapter list is cached, and memory is trimmed after start-up and every 10 minutes.
+
+Measured on Windows 11 (4K display at 200% scaling), release build, three 20-second samples after a 15-second warm-up, CPU as a share of one core:
+
+| Build / setting | CPU (typical range) | Working set |
+| --- | --- | --- |
+| v1.0.2 (seconds on, meter on) | about 4% | about 166 MB |
+| Default (seconds off, meter on, 1 s refresh) | 0.8-1.5% | about 59 MB |
+| Refresh every 3 s | 1.3-2.2% | about 67 MB |
+| Refresh every 5 s | 0.3-2.3% (one 7% outlier) | 52-100 MB |
+| Clock only (meter hidden) | 0.6-1.7% (one 4.6% outlier) | about 76 MB |
+
+These numbers are noisy because other processes compete for the machine, so treat them as rough. Each repaint of a transparent window has a fixed cost on high-resolution displays, which is why fewer repaints (seconds off, a longer refresh rate, graph off) is the main way to lower CPU use.
 
 ## Usage
 
@@ -104,10 +135,13 @@ Settings are stored in `%AppData%\DesktopClock\settings.json`.
 | File | Purpose |
 | --- | --- |
 | `App.xaml.cs` | Startup, single-instance guard |
-| `MainWindow.xaml(.cs)` | Clock window, dragging, resizing, rendering |
-| `TrayIcon.cs` | Tray icon and settings menu |
+| `MainWindow.xaml(.cs)` | Clock window, dragging, resizing, rendering, speed graph |
+| `TrayIcon.cs` | Tray icon and settings menu (display, fonts, network meter) |
 | `Settings.cs` | Load/save JSON settings |
-| `NativeMethods.cs` | Win32 calls for click-through and topmost |
+| `NativeMethods.cs` | Win32 calls for click-through, topmost, foreground watcher, memory trim |
+| `NetworkMonitor.cs` | Samples adapter counters, speed, usage and limit alerts |
+| `UsageStore.cs`, `UsageWindow.xaml(.cs)` | Daily usage totals and the usage report window |
+| `NetFormat.cs` | Formats speeds and byte totals |
 | `Autostart.cs` | Start-with-Windows registry entry |
 
 ## Code signing

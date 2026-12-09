@@ -18,7 +18,7 @@ Thanks for your interest in improving Desktop Clock!
 - Keep changes focused; one feature or fix per pull request.
 - Follow the existing code style (standard C# conventions, 4-space indentation).
 - Make sure `dotnet build` passes with no warnings or errors.
-- Manually verify: always-on-top, drag when unlocked, click-through when locked, resize, and that settings persist after restart.
+- Manually verify: always-on-top, drag when unlocked, click-through when locked, resize, and that settings persist after restart. For network meter changes, also check both label positions, the labels/graph/date toggles, the font menus and the refresh rates (1, 3 and 5 seconds).
 - Write clear commit messages describing what changed and why.
 
 ## Pull requests
