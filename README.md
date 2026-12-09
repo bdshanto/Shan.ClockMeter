@@ -2,6 +2,10 @@
 
 A lightweight, always-on-top digital clock for Windows, built with C# and WPF.
 
+![Desktop Clock screenshot](docs/screenshot.png)
+
+*The clock while unlocked; the outline disappears once it is locked.*
+
 - **Always on top** of other windows, with no taskbar button and no focus stealing
 - **Drop shadow** text on a transparent background, readable on any wallpaper
 - **Movable and resizable** while unlocked; **click-through** when locked
