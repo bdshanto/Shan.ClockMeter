@@ -18,6 +18,13 @@ namespace DesktopClock
         public string ColorHex { get; set; } = "#FFFFFF";
         public double Opacity { get; set; } = 1.0;
 
+        // Network meter
+        public bool ShowNetwork { get; set; } = true;
+        public bool SpeedInBits { get; set; } = false;
+        public string NetworkAdapterId { get; set; } = "";   // empty = all physical adapters
+        public double DailyLimitGb { get; set; } = 0;        // 0 = no limit
+        public double MonthlyLimitGb { get; set; } = 0;
+
         private static string FilePath => Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "DesktopClock", "settings.json");

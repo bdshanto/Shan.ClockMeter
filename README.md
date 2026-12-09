@@ -4,7 +4,7 @@ A lightweight, always-on-top digital clock for Windows, built with C# and WPF.
 
 ![Desktop Clock screenshot](docs/screenshot.png)
 
-*The clock while unlocked; the outline disappears once it is locked.*
+*The clock while unlocked, with the network meter; the outline disappears once it is locked.*
 
 - **Always on top** of other windows, with no taskbar button and no focus stealing
 - **Drop shadow** text on a transparent background, readable on any wallpaper
@@ -13,6 +13,7 @@ A lightweight, always-on-top digital clock for Windows, built with C# and WPF.
 - **Remembers** its position, size and settings
 - **Start with Windows** option
 - **Desktop and Start menu shortcuts** you can add or remove from the tray menu
+- **Network meter**: live download and upload speed with a graph, daily/weekly/monthly usage reports, and data-limit alerts
 
 ## Requirements
 
@@ -70,6 +71,19 @@ For a ClickOnce installer with a Start menu entry, desktop shortcut and automati
 ```
 
 The output is in `publish\clickonce\app.publish\`; run `DesktopClock.application` there to install. ClickOnce requires Visual Studio's MSBuild (the script finds it automatically), so plain `dotnet publish` cannot produce it. The manifests are unsigned by default; sign them with your own certificate before distributing widely.
+
+## Network meter
+
+Inspired by bandwidth monitors such as DU Meter, the clock can show your network activity under the time:
+
+- **Live speed**: current download (cyan) and upload (orange) speed, plus a 60-second graph. Switch between bytes (MB/s) and bits (Mbps) in the tray menu.
+- **Usage tracking**: bytes sent and received are totaled per day and kept for about 13 months in `%AppData%\DesktopClock\usage.json`.
+- **Usage report**: tray menu > *Network usage...* shows today, this week and this month, plus a 31-day history table.
+- **Data limits**: set a daily and/or monthly limit in GB in the usage window. You get a notification at 80% and at 100%, once each.
+- **Adapter choice**: by default all physical adapters that are up are counted (virtual, VPN-tunnel and loopback adapters are skipped to avoid double counting). Pick a single adapter under *Network meter > Adapter*.
+- The tray icon tooltip also shows the live speed.
+
+Turn the display off with *Network meter > Show network speed and graph*; usage is still recorded. Totals count network-adapter traffic at the interface level, so they can differ slightly from your ISP's figures.
 
 ## Usage
 

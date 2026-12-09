@@ -7,6 +7,8 @@ namespace DesktopClock
     {
         private Mutex? _mutex;
         private TrayIcon? _tray;
+        private NetworkMonitor? _net;
+        private UsageStore? _usage;
 
         protected override void OnStartup(StartupEventArgs e)
         {
@@ -24,14 +26,18 @@ namespace DesktopClock
                 settings.Save();
             }
 
-            var window = new MainWindow(settings);
-            _tray = new TrayIcon(settings, window);
+            _usage = UsageStore.Load();
+            _net = new NetworkMonitor(settings, _usage);
+            var window = new MainWindow(settings, _net);
+            _tray = new TrayIcon(settings, window, _net, _usage);
             window.Show();
+            _net.Start();
         }
 
         protected override void OnExit(ExitEventArgs e)
         {
             _tray?.Dispose();
+            _net?.Dispose();   // also saves the usage history
             _mutex?.Dispose();
             base.OnExit(e);
         }

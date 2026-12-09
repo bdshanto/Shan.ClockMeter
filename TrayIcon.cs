@@ -8,12 +8,15 @@ namespace DesktopClock
     {
         private readonly Settings _s;
         private readonly MainWindow _w;
+        private readonly NetworkMonitor _net;
+        private readonly UsageStore _usage;
         private readonly NotifyIcon _icon;
         private readonly ContextMenuStrip _menu = new();
+        private UsageWindow? _usageWindow;
 
-        public TrayIcon(Settings s, MainWindow w)
+        public TrayIcon(Settings s, MainWindow w, NetworkMonitor net, UsageStore usage)
         {
-            _s = s; _w = w;
+            _s = s; _w = w; _net = net; _usage = usage;
             _menu.Opening += (_, _) => Rebuild();
             _icon = new NotifyIcon
             {
@@ -23,6 +26,48 @@ namespace DesktopClock
                 ContextMenuStrip = _menu
             };
             _w.RequestMenu += () => { Rebuild(); _menu.Show(Cursor.Position); };
+
+            // Live speed in the tray tooltip (limited to 63 characters by Windows).
+            _net.Updated += () =>
+                _icon.Text = $"Down {NetFormat.Speed(_net.DownBytesPerSec, _s.SpeedInBits)}  Up {NetFormat.Speed(_net.UpBytesPerSec, _s.SpeedInBits)}";
+            _net.Alert += (title, text) => _icon.ShowBalloonTip(8000, title, text, ToolTipIcon.Warning);
+        }
+
+        private void ShowUsage()
+        {
+            if (_usageWindow != null) { _usageWindow.Activate(); return; }
+            _usageWindow = new UsageWindow(_s, _usage);
+            _usageWindow.Closed += (_, _) => _usageWindow = null;
+            _usageWindow.Show();
+        }
+
+        private ToolStripMenuItem NetworkMenu()
+        {
+            var net = new ToolStripMenuItem("Network meter");
+            net.DropDownItems.Add(Item("Show network speed and graph", () =>
+            {
+                Change(() => _s.ShowNetwork = !_s.ShowNetwork); _w.RefitHeight();
+            }, _s.ShowNetwork));
+            net.DropDownItems.Add(Item("Speed in bits (Mbps)", () => Change(() => _s.SpeedInBits = !_s.SpeedInBits), _s.SpeedInBits));
+
+            var adapter = new ToolStripMenuItem("Adapter");
+            adapter.DropDownItems.Add(Item("All physical adapters", () => PickAdapter(""), string.IsNullOrEmpty(_s.NetworkAdapterId)));
+            try
+            {
+                foreach (var (id, name) in NetworkMonitor.Adapters())
+                    adapter.DropDownItems.Add(Item(name, () => PickAdapter(id), _s.NetworkAdapterId == id));
+            }
+            catch { }
+            net.DropDownItems.Add(adapter);
+
+            net.DropDownItems.Add(new ToolStripSeparator());
+            net.DropDownItems.Add(Item("Usage report and limits...", ShowUsage));
+            return net;
+        }
+
+        private void PickAdapter(string id)
+        {
+            _s.NetworkAdapterId = id; _s.Save(); _net.ResetBaseline();
         }
 
         [System.Runtime.InteropServices.DllImport("user32.dll")]
@@ -76,7 +121,7 @@ namespace DesktopClock
             _menu.Items.Add(new ToolStripSeparator());
             _menu.Items.Add(Item("24-hour format", () => Change(() => _s.Use24Hour = !_s.Use24Hour), _s.Use24Hour));
             _menu.Items.Add(Item("Show seconds", () => Change(() => _s.ShowSeconds = !_s.ShowSeconds), _s.ShowSeconds));
-            _menu.Items.Add(Item("Show date", () => Change(() => _s.ShowDate = !_s.ShowDate), _s.ShowDate));
+            _menu.Items.Add(Item("Show date", () => { Change(() => _s.ShowDate = !_s.ShowDate); _w.RefitHeight(); }, _s.ShowDate));
 
             var size = new ToolStripMenuItem("Size (or drag corner / mouse wheel)");
             foreach (var (name, v) in new[] { ("Small", 180.0), ("Medium", 300.0), ("Large", 450.0), ("Extra large", 700.0) })
@@ -100,6 +145,10 @@ namespace DesktopClock
             foreach (var pct in new[] { 25, 50, 75, 100 })
                 op.DropDownItems.Add(Item(pct + "%", () => Change(() => _s.Opacity = pct / 100.0), Math.Abs(_s.Opacity - pct / 100.0) < 0.01));
             _menu.Items.Add(op);
+
+            _menu.Items.Add(new ToolStripSeparator());
+            _menu.Items.Add(NetworkMenu());
+            _menu.Items.Add(Item("Network usage...", ShowUsage));
 
             _menu.Items.Add(new ToolStripSeparator());
             _menu.Items.Add(Item("Desktop shortcut", () => ToggleShortcut(ShortcutLocation.Desktop), Shortcuts.Exists(ShortcutLocation.Desktop)));
