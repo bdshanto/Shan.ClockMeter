@@ -137,8 +137,11 @@ namespace DesktopClock
         {
             string d = "↓ " + NetFormat.Speed(down, _s.SpeedInBits);
             string u = "↑ " + NetFormat.Speed(up, _s.SpeedInBits);
-            if (_s.SpeedPlacement == SpeedLabelPlacement.Beside) { DownSide.Text = d; UpSide.Text = u; }
+            bool beside = _s.SpeedPlacement == SpeedLabelPlacement.Beside;
+            bool first = (beside ? DownSide.Text : DownRun.Text).Length == 0;   // labels were empty until now
+            if (beside) { DownSide.Text = d; UpSide.Text = u; }
             else { DownRun.Text = d; UpRun.Text = u; }
+            if (first) RefitHeight();   // the real label text changes the content's size, so fit the height once
         }
 
         // The graph is the clock's background: it fills the whole window, and both lines
@@ -216,7 +219,7 @@ namespace DesktopClock
             if (_s.LabelFont != _appliedLabelFont)
             {
                 var f = new FontFamily(_s.LabelFont);
-                DateText.FontFamily = f; DownSide.FontFamily = f; UpSide.FontFamily = f; NetText.FontFamily = f;
+                DateText.FontFamily = f; DownSide.FontFamily = f; UpSide.FontFamily = f; DownRun.FontFamily = f; UpRun.FontFamily = f;
                 _appliedLabelFont = _s.LabelFont;
             }
 
@@ -224,7 +227,7 @@ namespace DesktopClock
             bool labels = _s.ShowSpeedLabel;
             bool beside = _s.SpeedPlacement == SpeedLabelPlacement.Beside;
             DateText.Visibility = _s.ShowDate ? Visibility.Visible : Visibility.Collapsed;
-            DownSide.Visibility = UpSide.Visibility = labels && beside ? Visibility.Visible : Visibility.Collapsed;
+            DownChip.Visibility = UpChip.Visibility = labels && beside ? Visibility.Visible : Visibility.Collapsed;
             NetText.Visibility = labels && !beside ? Visibility.Visible : Visibility.Collapsed;
             InfoRow.Visibility = _s.ShowDate || (labels && beside) ? Visibility.Visible : Visibility.Collapsed;
             Graph.Visibility = _s.ShowSpeedGraph ? Visibility.Visible : Visibility.Collapsed;
