@@ -59,6 +59,15 @@ Settings are stored in `%AppData%\DesktopClock\settings.json`.
 | `NativeMethods.cs` | Win32 calls for click-through and topmost |
 | `Autostart.cs` | Start-with-Windows registry entry |
 
+## CI/CD
+
+GitHub Actions builds every push and pull request to `main` (`.github/workflows/ci.yml`). Pushing a version tag publishes a self-contained single-file Windows build and attaches it to a GitHub Release (`.github/workflows/release.yml`):
+
+```powershell
+git tag v1.0.0
+git push origin v1.0.0
+```
+
 ## Contributing
 
 Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). To report a vulnerability, see [SECURITY.md](SECURITY.md).
