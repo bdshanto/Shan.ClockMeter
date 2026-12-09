@@ -17,12 +17,37 @@ namespace DesktopClock
             _menu.Opening += (_, _) => Rebuild();
             _icon = new NotifyIcon
             {
-                Icon = SystemIcons.Information,
+                Icon = CreateClockIcon(),
                 Text = "Desktop Clock",
                 Visible = true,
                 ContextMenuStrip = _menu
             };
             _w.RequestMenu += () => { Rebuild(); _menu.Show(Cursor.Position); };
+        }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern bool DestroyIcon(IntPtr handle);
+
+        // Draws a small analog clock face so the tray icon looks like a clock at any DPI.
+        private static Icon CreateClockIcon()
+        {
+            const int size = 64;
+            using var bmp = new Bitmap(size, size);
+            using (var g = Graphics.FromImage(bmp))
+            {
+                g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                g.Clear(Color.Transparent);
+                using var face = new SolidBrush(Color.FromArgb(255, 24, 34, 54));
+                using var rim = new Pen(Color.FromArgb(255, 0, 229, 255), 5);
+                g.FillEllipse(face, 3, 3, size - 6, size - 6);
+                g.DrawEllipse(rim, 3, 3, size - 6, size - 6);
+                using var hand = new Pen(Color.White, 5) { StartCap = System.Drawing.Drawing2D.LineCap.Round, EndCap = System.Drawing.Drawing2D.LineCap.Round };
+                g.DrawLine(hand, 32, 32, 32, 14);   // minute hand
+                g.DrawLine(hand, 32, 32, 44, 38);   // hour hand
+            }
+            IntPtr h = bmp.GetHicon();
+            try { return (Icon)Icon.FromHandle(h).Clone(); }
+            finally { DestroyIcon(h); }
         }
 
         private void Change(Action a) { a(); _s.Save(); _w.ApplyAppearance(); }
