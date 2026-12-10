@@ -106,7 +106,7 @@ jobs:
           & $iscc installer\ClockMeter.iss "/DMyAppVersion=$version" "/DSourceDir=$PWD\installer-src"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compile failed" }
 
-          $setup = "publish\installer\shan-clockmeter-setup-$version.exe"
+          $setup = "publish\installer\Shan.ClockMeter-setup-$version.exe"
           if (-not (Test-Path $setup)) { throw "Installer not found at $setup" }
 
           if ($env:SIGNING_CERT_BASE64) {
@@ -126,7 +126,7 @@ jobs:
         shell: pwsh
         run: |
           $ref = "${{ github.ref_name }}" -replace '[^A-Za-z0-9._-]', '-'
-          $name = "shan-clockmeter-$ref-win-x64.zip"
+          $name = "Shan.ClockMeter-$ref-win-x64.zip"
           Compress-Archive -Path publish\ClockMeter.exe -DestinationPath $name
           "ASSET=$name" | Out-File -FilePath $env:GITHUB_ENV -Append
 
@@ -134,14 +134,14 @@ jobs:
         shell: pwsh
         run: |
           $ref = "${{ github.ref_name }}" -replace '[^A-Za-z0-9._-]', '-'
-          $lite = "shan-clockmeter-$ref-win-x64-framework-dependent.zip"
+          $lite = "Shan.ClockMeter-$ref-win-x64-framework-dependent.zip"
           Compress-Archive -Path publish-lite\ClockMeter.exe -DestinationPath $lite
           "LITE=$lite" | Out-File -FilePath $env:GITHUB_ENV -Append
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: shan-clockmeter-${{ github.run_number }}
+          name: Shan.ClockMeter-${{ github.run_number }}
           path: |
             ${{ env.ASSET }}
             ${{ env.LITE }}

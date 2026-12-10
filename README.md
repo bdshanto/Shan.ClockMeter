@@ -25,8 +25,8 @@ A lightweight, always-on-top digital clock for Windows with a built-in live netw
 ## Run
 
 ```powershell
-git clone https://github.com/bdshanto/shan-clockmeter.git
-cd shan-clockmeter
+git clone https://github.com/bdshanto/Shan.ClockMeter.git
+cd Shan.ClockMeter
 dotnet run --project src/ClockMeter
 ```
 
@@ -55,7 +55,7 @@ The **installer** is small instead (about 2 MB): it installs a framework-depende
 
 ## Installer
 
-Releases include `shan-clockmeter-setup-<version>.exe`, a setup wizard that:
+Releases include `Shan.ClockMeter-setup-<version>.exe`, a setup wizard that:
 
 - shows the MIT License and asks you to accept it (this is the only place the license is asked; the app itself does not show a license window)
 - installs per user by default (no admin prompt), or for all users if you choose
@@ -65,7 +65,7 @@ Releases include `shan-clockmeter-setup-<version>.exe`, a setup wizard that:
 To build it yourself (requires [Inno Setup 6](https://jrsoftware.org/isinfo.php): `winget install JRSoftware.InnoSetup`):
 
 ```powershell
-.\scripts\build-installer.ps1 -Version 1.0.1      # output: publish\installer\shan-clockmeter-setup-1.0.1.exe
+.\scripts\build-installer.ps1 -Version 1.0.1      # output: publish\installer\Shan.ClockMeter-setup-1.0.1.exe
 ```
 
 The installer script is [installer/ClockMeter.iss](installer/ClockMeter.iss). Silent install and uninstall work for scripting: `setup.exe /VERYSILENT /CURRENTUSER`, then `unins000.exe /VERYSILENT` from the install folder.

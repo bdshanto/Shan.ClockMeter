@@ -50,7 +50,7 @@ if ($signing) {
 & $iscc "installer\ClockMeter.iss" "/DMyAppVersion=$Version" "/DSourceDir=$src"
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup compile failed" }
 
-$setup = Join-Path $root "publish\installer\shan-clockmeter-setup-$Version.exe"
+$setup = Join-Path $root "publish\installer\Shan.ClockMeter-setup-$Version.exe"
 if ($signing) {
     & "$PSScriptRoot\sign.ps1" -Path $setup -CertificatePath $CertificatePath -CertificatePassword $CertificatePassword
 }
