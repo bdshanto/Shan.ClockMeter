@@ -1,3 +1,3 @@
 <Solution>
-  <Project Path="ClockMeter.csproj" />
+  <Project Path="src/ClockMeter/ClockMeter.csproj" />
 </Solution>

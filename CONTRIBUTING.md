@@ -5,7 +5,7 @@ Thanks for your interest in improving ClockMeter!
 ## Getting started
 
 1. Fork the repository and clone your fork.
-2. Install the .NET SDK for the target framework in `ClockMeter.csproj`.
+2. Install the .NET SDK for the target framework in `src/ClockMeter/ClockMeter.csproj`.
 3. Build and run:
    ```powershell
    dotnet build

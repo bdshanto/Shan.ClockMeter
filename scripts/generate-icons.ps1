@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Regenerates the app icon (assets\app.ico) and the installer wizard images (installer\*.bmp).
+  Regenerates the app icon (src\ClockMeter\Assets\app.ico) and the installer wizard images (installer\*.bmp).
 .EXAMPLE
   .\scripts\generate-icons.ps1
 #>
@@ -64,8 +64,8 @@ for ($i = 0; $i -lt $sizes.Count; $i++) {
     $offset += $pngs[$i].Length
 }
 foreach ($p in $pngs) { $w.Write($p) }
-New-Item -ItemType Directory -Force (Join-Path $root "assets") | Out-Null
-[System.IO.File]::WriteAllBytes((Join-Path $root "assets\app.ico"), $out.ToArray())
+New-Item -ItemType Directory -Force (Join-Path $root "src\ClockMeter\Assets") | Out-Null
+[System.IO.File]::WriteAllBytes((Join-Path $root "src\ClockMeter\Assets\app.ico"), $out.ToArray())
 
 # ---- Installer wizard images (BMP, several DPI scales) ----
 function Save-Bmp($bmp, $path) { $bmp.Save($path, [System.Drawing.Imaging.ImageFormat]::Bmp); $bmp.Dispose() }
@@ -88,4 +88,4 @@ foreach ($sc in @(@(164, 314), @(192, 386), @(246, 459), @(328, 628))) {   # wel
     $g.DrawString("ClockMeter", $f, [System.Drawing.Brushes]::White, [System.Drawing.RectangleF]::new(0, $ht * 0.18 + $cs + $ht * 0.05, $wd, $ht * 0.2), $sf)
     $g.Dispose(); Save-Bmp $b (Join-Path $inst "wizard-large-$wd.bmp")
 }
-Write-Host "Generated assets\app.ico and installer\wizard-*.bmp"
+Write-Host "Generated src\ClockMeter\Assets\app.ico and installer\wizard-*.bmp"

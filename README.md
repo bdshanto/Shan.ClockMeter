@@ -20,29 +20,29 @@ A lightweight, always-on-top digital clock for Windows with a built-in live netw
 ## Requirements
 
 - Windows 10 or 11
-- [.NET SDK](https://dotnet.microsoft.com/download) matching the target framework in `ClockMeter.csproj` (currently `net10.0-windows`)
+- [.NET SDK](https://dotnet.microsoft.com/download) matching the target framework in `src/ClockMeter/ClockMeter.csproj` (currently `net10.0-windows`)
 
 ## Run
 
 ```powershell
 git clone https://github.com/bdshanto/shan-clockmeter.git
 cd shan-clockmeter
-dotnet run
+dotnet run --project src/ClockMeter
 ```
 
 ## Build a standalone executable
 
 ```powershell
-dotnet publish -c Release -r win-x64 --self-contained false
+dotnet publish src/ClockMeter -c Release -r win-x64 --self-contained false
 ```
 
-The output is in `bin\Release\<framework>\win-x64\publish\`.
+The output is in `src\ClockMeter\bin\Release\<framework>\win-x64\publish\`.
 
 Or use the bundled helpers, which produce a self-contained single-file exe in `publish\win-x64\`:
 
 ```powershell
-.\publish.ps1                       # exe + zip in .\publish (add -FrameworkDependent for a small build)
-dotnet publish -p:PublishProfile=win-x64
+.\scripts\publish.ps1               # exe + zip in .\publish (add -FrameworkDependent for a small build)
+dotnet publish src/ClockMeter -p:PublishProfile=win-x64
 ```
 
 In Visual Studio, use *Build > Publish* and pick the `win-x64` profile.
@@ -65,7 +65,7 @@ Releases include `shan-clockmeter-setup-<version>.exe`, a setup wizard that:
 To build it yourself (requires [Inno Setup 6](https://jrsoftware.org/isinfo.php): `winget install JRSoftware.InnoSetup`):
 
 ```powershell
-.\build-installer.ps1 -Version 1.0.1      # output: publish\installer\shan-clockmeter-setup-1.0.1.exe
+.\scripts\build-installer.ps1 -Version 1.0.1      # output: publish\installer\shan-clockmeter-setup-1.0.1.exe
 ```
 
 The installer script is [installer/ClockMeter.iss](installer/ClockMeter.iss). Silent install and uninstall work for scripting: `setup.exe /VERYSILENT /CURRENTUSER`, then `unins000.exe /VERYSILENT` from the install folder.
@@ -75,7 +75,7 @@ The installer script is [installer/ClockMeter.iss](installer/ClockMeter.iss). Si
 For a ClickOnce installer with a Start menu entry, desktop shortcut and automatic updates:
 
 ```powershell
-.\publish-clickonce.ps1 -Version 1.0.0.0
+.\scripts\publish-clickonce.ps1 -Version 1.0.0.0
 ```
 
 The output is in `publish\clickonce\app.publish\`; run `ClockMeter.application` there to install. ClickOnce requires Visual Studio's MSBuild (the script finds it automatically), so plain `dotnet publish` cannot produce it. The manifests are unsigned by default; sign them with your own certificate before distributing widely.
@@ -142,20 +142,23 @@ ClockMeter was previously called Desktop Clock. On first start it copies your ol
 
 ## Project layout
 
-| File | Purpose |
-| --- | --- |
-| `App.xaml.cs` | Startup, single-instance guard |
-| `MainWindow.xaml(.cs)` | Clock window, dragging, resizing, rendering, speed graph |
-| `TrayIcon.cs` | Tray icon and settings menu (display, fonts, network meter) |
-| `Settings.cs` | Load/save JSON settings |
-| `NativeMethods.cs` | Win32 calls for click-through, topmost, foreground watcher, memory trim |
-| `NetworkMonitor.cs` | Samples adapter counters, speed, usage and limit alerts |
-| `UsageStore.cs`, `UsageWindow.xaml(.cs)` | Daily usage totals and the usage report window |
-| `NetFormat.cs` | Formats speeds and byte totals |
-| `AboutInfo.cs`, `AboutWindow.xaml(.cs)` | Version, developer credits and the About window |
-| `assets/app.ico` | App icon (exe, shortcuts, tray); regenerate it and the installer images with `scripts/generate-icons.ps1` |
-| `installer/` | Inno Setup script and wizard images |
-| `Autostart.cs` | Start-with-Windows registry entry |
+```text
+ClockMeter.slnx
+src/ClockMeter/          the app
+  App.xaml(.cs)          startup, single-instance guard
+  Views/                 clock, usage and About windows, tray icon and menu
+  Services/              network sampling, usage history, startup entry, shortcuts
+  Models/                settings and About information
+  Helpers/               data paths, speed and size formatting
+  Interop/               Win32 calls
+  Assets/                app icon and developer photo
+  Properties/            publish profiles
+scripts/                 publish, installer, signing and icon scripts
+installer/               Inno Setup script and wizard images
+docs/                    signing guide and screenshots
+```
+
+Regenerate the app icon and the installer images with `scripts/generate-icons.ps1`.
 
 ## Code signing
 

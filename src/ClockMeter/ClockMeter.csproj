@@ -14,11 +14,11 @@
     <Version>1.0.3</Version>
     <Authors>Hasibul Islam Shanto</Authors>
     <Product>ClockMeter</Product>
-    <ApplicationIcon>assets\app.ico</ApplicationIcon>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
   <ItemGroup>
-    <EmbeddedResource Include="assets\app.ico" LogicalName="app.ico" />
-    <EmbeddedResource Include="assets\developer.jpg" LogicalName="developer.jpg" />
+    <EmbeddedResource Include="Assets\app.ico" LogicalName="app.ico" />
+    <EmbeddedResource Include="Assets\developer.jpg" LogicalName="developer.jpg" />
   </ItemGroup>
 </Project>

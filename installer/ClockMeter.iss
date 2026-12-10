@@ -1,6 +1,6 @@
 ; Inno Setup script for ClockMeter.
 ; Build with: iscc installer\ClockMeter.iss /DMyAppVersion=1.0.0 /DSourceDir=<folder containing ClockMeter.exe>
-; (or run .\build-installer.ps1, which publishes the app and runs this for you)
+; (or run .\scripts\build-installer.ps1, which publishes the app and runs this for you)
 
 #ifndef MyAppVersion
   #define MyAppVersion "1.0.0"
@@ -39,7 +39,7 @@ OutputBaseFilename=shan-clockmeter-setup-{#MyAppVersion}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
-SetupIconFile=..\assets\app.ico
+SetupIconFile=..\src\ClockMeter\Assets\app.ico
 WizardImageFile=wizard-large-164.bmp,wizard-large-192.bmp,wizard-large-246.bmp,wizard-large-328.bmp
 WizardSmallImageFile=wizard-small-55.bmp,wizard-small-64.bmp,wizard-small-80.bmp,wizard-small-110.bmp
 ; Shown in Settings > Apps > Installed apps and Programs and Features.

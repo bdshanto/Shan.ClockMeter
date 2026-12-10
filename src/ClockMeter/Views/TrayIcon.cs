@@ -134,7 +134,7 @@ namespace ClockMeter
             _s.NetworkAdapterId = id; _s.Save(); _net.ResetBaseline();
         }
 
-        // The tray icon is the same clock-face icon embedded in the exe (assets\app.ico),
+        // The tray icon is the same clock-face icon embedded in the exe (Assets\app.ico),
         // picked at the size the notification area uses on this display.
         private static Icon CreateClockIcon()
         {
