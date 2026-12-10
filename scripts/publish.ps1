@@ -32,7 +32,7 @@ dotnet publish src\ClockMeter\ClockMeter.csproj `
     --output $out
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed" }
 
-$zip = Join-Path $root "publish\shan-clockmeter-$Version-$Runtime.zip"
+$zip = Join-Path $root "publish\Shan.ClockMeter-$Version-$Runtime.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path (Join-Path $out "ClockMeter.exe") -DestinationPath $zip
 
