@@ -12,7 +12,7 @@
 #define MyAppName "ClockMeter"
 #define MyAppExe "ClockMeter.exe"
 #define MyAppPublisher "bdshanto"
-#define MyAppURL "https://github.com/bdshanto/shan-clockmeter"
+#define MyAppURL "https://github.com/bdshanto/Shan.ClockMeter"
 
 [Setup]
 ; AppId identifies the app for upgrades and uninstall. Never change it.
@@ -35,7 +35,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 LicenseFile=..\LICENSE
 OutputDir=..\publish\installer
-OutputBaseFilename=shan-clockmeter-setup-{#MyAppVersion}
+OutputBaseFilename=Shan.ClockMeter-setup-{#MyAppVersion}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern

@@ -10,7 +10,7 @@ namespace ClockMeter
         public const string Developer = "Hasibul Islam Shanto";
         public const string GitHubUrl = "https://github.com/bdshanto";
         public const string LinkedInUrl = "https://www.linkedin.com/in/bdshanto/";
-        public const string ProjectUrl = "https://github.com/bdshanto/shan-clockmeter";
+        public const string ProjectUrl = "https://github.com/bdshanto/Shan.ClockMeter";
 
         // "1.0.3" from the build, without the "+commit" suffix the SDK appends.
         public static string Version

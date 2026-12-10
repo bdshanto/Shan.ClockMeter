@@ -29,7 +29,7 @@ Thanks for your interest in improving ClockMeter!
 
 ## Reporting bugs and requesting features
 
-Use the [issue templates](https://github.com/bdshanto/shan-clockmeter/issues/new/choose). Include your Windows version, .NET version and steps to reproduce.
+Use the [issue templates](https://github.com/bdshanto/Shan.ClockMeter/issues/new/choose). Include your Windows version, .NET version and steps to reproduce.
 
 ## Security
 
